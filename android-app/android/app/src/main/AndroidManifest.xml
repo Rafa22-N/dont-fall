@@ -26,11 +26,10 @@
 
         </activity>
 
-        <!-- AdMob: id dell'app. Ora è l'id di PROVA di Google: sostituiscilo con quello
-             di Fallivo quando crei l'app in AdMob (vedi GUIDA-AAB.md) -->
+        <!-- AdMob: id dell'app Fallivo (account AdMob di Rafael) -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-3940256099942544~3347511713" />
+            android:value="ca-app-pub-1035569536264476~3632067633" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

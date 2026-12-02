@@ -10,10 +10,9 @@
 export const isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 export const SITE_URL = 'https://fallivo.vercel.app/';
 
-// ID AdMob. Ora sono quelli di PROVA di Google (annunci finti "Test Ad").
-// Quando crei l'app Fallivo in AdMob, metti qui il tuo ID dell'annuncio
-// interstitial e imposta ADMOB_LIVE = true (vedi android-app/GUIDA-AAB.md).
-const ADMOB = { inter: 'ca-app-pub-3940256099942544/1033173712' };
+// ID AdMob di Fallivo. Finché ADMOB_LIVE è false l'app chiede annunci di PROVA
+// ("Test Ad"): mettila a true solo quando l'app è su Google Play e collegata in AdMob.
+const ADMOB = { inter: 'ca-app-pub-1035569536264476/2011864207' };
 const ADMOB_LIVE = false;
 
 // Quanto spesso: al massimo un annuncio ogni EVERY partite e mai prima di GAP secondi dal precedente

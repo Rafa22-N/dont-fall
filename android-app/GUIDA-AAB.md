@@ -6,7 +6,7 @@ Progetto: `D:\Siti\Giochi\Don't Fall\android-app`
 - targetSdk 36 · minSdk 26
 
 ## 1. Crea l'app in AdMob (prima di pubblicare)
-Ora l'app mostra annunci **di prova** di Google ("Test Ad"): non guadagni nulla, ma puoi provarla senza rischi.
+**Fatto:** app Fallivo e unità "Tra le partite" già create e inserite nel codice. L'app mostra ancora annunci di prova finché `ADMOB_LIVE` è `false`.
 1. Vai su https://apps.admob.com → **App → Aggiungi app** → Android → "L'app è elencata in uno store?" **No** (per ora) → nome **Fallivo**.
 2. Copia l'**ID app** (tipo `ca-app-pub-1035569536264476~1234567890`).
 3. **Unità pubblicitarie → Aggiungi → Interstitial**, nome "Tra le partite". Copia l'**ID unità** (tipo `ca-app-pub-…/1234567890`).
