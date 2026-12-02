@@ -1,0 +1,9 @@
+{
+  "appId": "com.rafael.fallivo",
+  "appName": "Fallivo",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

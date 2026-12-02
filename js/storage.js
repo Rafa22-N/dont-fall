@@ -32,8 +32,9 @@ export function defaults() {
     seen: { themes: ['dreamy'], achievements: [] }, // per il puntino "novità" nel menu
     daily: { results: {} },        // 'AAAA-MM-GG' → { best, attempts }
     leaderboard: [],               // migliori partite classiche: { score, placed, perfects, date }
-    // classifica online: id anonimo del giocatore, nickname, miglior punteggio già inviato
-    profile: { id: '', nick: '', sent: 0 },
+    // classifica online: id anonimo del giocatore, nickname, miglior punteggio già inviato,
+    // partita record ancora da inviare { score, placed, perfects, ticket } (es. eri offline)
+    profile: { id: '', nick: '', sent: 0, pending: null },
   };
 }
 
@@ -142,6 +143,10 @@ export function sanitize(data) {
   clean.profile.id = typeof pr.id === 'string' && /^[a-z0-9]{16,40}$/.test(pr.id) ? pr.id : newPlayerId();
   clean.profile.nick = typeof pr.nick === 'string' ? pr.nick.slice(0, 16) : '';
   clean.profile.sent = toCount(pr.sent);
+  const pe = pr.pending;
+  if (isObject(pe) && typeof pe.ticket === 'string' && /^[a-f0-9]{32}$/.test(pe.ticket)) {
+    clean.profile.pending = { score: toCount(pe.score), placed: toCount(pe.placed), perfects: toCount(pe.perfects), ticket: pe.ticket };
+  }
   return clean;
 }
 

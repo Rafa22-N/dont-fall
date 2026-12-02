@@ -4,3 +4,7 @@
 # File temporanei
 __pycache__/
 *.zip
+
+# App Android: librerie e copia del gioco (si rigenerano con npm run sync)
+android-app/node_modules/
+android-app/www/

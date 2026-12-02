@@ -1,0 +1,18 @@
+{
+  "name": "fallivo-android",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Fallivo per Android (Capacitor)",
+  "scripts": {
+    "web": "python ../tools/build_android_web.py",
+    "sync": "python ../tools/build_android_web.py && cap sync android",
+    "open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^9.0.0",
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/core": "^9.0.0"
+  }
+}

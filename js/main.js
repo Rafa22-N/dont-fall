@@ -26,6 +26,7 @@ import { ACHIEVEMENTS, unlockAchievements } from './achievements.js';
 import { utcDateKey, dailySeed, msUntilNextDaily, formatCountdown, formatDay } from './daily.js';
 import { recordGame } from './progress.js';
 import * as online from './online.js';
+import * as native from './native.js';
 import { t, t as tr, setLang, locale } from './i18n.js'; // tr: dove "t" è già un tema
 import { createRng, randomSeed } from './rng.js';
 import { createGenerator, buildPiece, speedFor, tierFor } from './pieces.js';
@@ -288,6 +289,7 @@ function startGame(newMode = mode) {
   generator = createGenerator(createRng(seed));
   rng = createRng((seed ^ 0x5bd1e995) >>> 0);
   spawnIndex = 0;
+  askTicket();
   nextSpec = nextFromGenerator();
   waitTimer = 0;
   recordCelebrated = false;
@@ -352,6 +354,8 @@ function gameOver() {
     score: score.score, placed: score.placed,
     perfects: score.perfects, bestCombo: score.bestCombo,
   });
+  keepForWorld();
+  native.countGame();
   persist(save);
   const isRecord = lastResult.isRecord && score.score > 0;
 
@@ -681,14 +685,15 @@ document.addEventListener('touchend', audio.unlockAudio, { passive: true });
 document.addEventListener('pointerup', audio.unlockAudio, { passive: true });
 
 $('btn-play').addEventListener('click', () => startGame('classic'));
-$('btn-retry').addEventListener('click', () => startGame()); // stessa modalità, un solo tocco
+// tra una partita e l'altra, nell'app Android, ogni tanto c'è un annuncio
+$('btn-retry').addEventListener('click', () => native.betweenGames(() => startGame())); // stessa modalità, un solo tocco
 $('btn-daily-play').addEventListener('click', () => startGame('daily'));
 $('btn-pause').addEventListener('click', pauseGame);
 $('btn-resume').addEventListener('click', resumeGame);
 $('btn-menu').addEventListener('click', goToMenu);
-$('btn-home').addEventListener('click', goToMenu);
+$('btn-home').addEventListener('click', () => native.betweenGames(goToMenu));
 $('btn-share').addEventListener('click', async () => {
-  const url = location.origin + location.pathname;
+  const url = native.isNative ? native.SITE_URL : location.origin + location.pathname;
   const base = t('share.text', { score: score.score, placed: score.placed });
   const text = mode === 'daily' ? `${base} ${t('share.daily', { day: dateKey })}` : base;
   const result = await ui.shareScore({ title: SHARE.title, text, url });
@@ -871,30 +876,54 @@ function sectionTitle(text) {
 let worldCache = null;     // ultima classifica scaricata
 let sending = null;        // invio in corso
 
+// Anti-trucchi: ogni partita classica ha un biglietto del server (vedi
+// api/leaderboard.js). Senza biglietto (offline all'inizio) la partita
+// vale per il record sul telefono ma non per la classifica mondiale.
+let ticket = null;
+let gameSeq = 0;
+
+function askTicket() {
+  ticket = null;
+  if (mode !== 'classic') return;
+  const seq = ++gameSeq;
+  online.startTicket(save.profile.id).then((tk) => { if (seq === gameSeq) ticket = tk; });
+}
+
+// A fine partita: se è il miglior punteggio non ancora inviato, lo teniamo da parte
+function keepForWorld() {
+  const pr = save.profile;
+  if (mode !== 'classic' || !ticket || score.score <= Math.max(pr.sent, pr.pending ? pr.pending.score : 0)) return;
+  pr.pending = { score: score.score, placed: score.placed, perfects: score.perfects, ticket };
+  ticket = null;
+  gameSeq++; // un biglietto vale una volta sola
+}
+
 function syncBest() {
-  const best = save.leaderboard[0];
-  if (!save.profile.nick || !best || best.score <= save.profile.sent) return Promise.resolve(null);
+  const pr = save.profile;
+  if (!pr.nick || !pr.pending) return Promise.resolve(null);
   if (sending) return sending;
-  sending = online.submitScore({
-    id: save.profile.id, nick: save.profile.nick,
-    score: best.score, placed: best.placed, perfects: best.perfects,
-  }).then((data) => {
-    save.profile.sent = best.score;
+  const p = pr.pending;
+  sending = online.submitScore({ id: pr.id, nick: pr.nick, ...p }).then((data) => {
+    pr.sent = Math.max(pr.sent, p.score);
+    pr.pending = null;
     persist(save);
     worldCache = data;
     return data;
-  }).catch(() => null).finally(() => { sending = null; });
+  }).catch((err) => {
+    // rifiutato dal server (biglietto scaduto o non valido): non riproviamo
+    if (err && err.status === 400) { pr.pending = null; persist(save); }
+    return null;
+  }).finally(() => { sending = null; });
   return sending;
 }
 
-// Salva il nickname e lo manda al server (anche se il punteggio è già inviato)
+// Salva il nickname e lo manda al server
 async function setNick(nick) {
   save.profile.nick = nick;
-  save.profile.sent = 0; // così il record viene reinviato con il nuovo nome
   persist(save);
   $('nick-input').value = nick;
-  const data = await syncBest();
-  return data;
+  if (save.profile.pending) return syncBest();
+  return online.submitScore({ id: save.profile.id, nick }).then((d) => { worldCache = d; return d; }).catch(() => null);
 }
 
 function bindNickForm(formId, inputId) {
@@ -1109,7 +1138,7 @@ function reloadForUpdate() {
 // in cache i file vecchi mentre li modifichi. Per provarlo in locale
 // apri http://localhost:8000/?sw=1
 function setupServiceWorker() {
-  if (!('serviceWorker' in navigator)) return;
+  if (!('serviceWorker' in navigator) || native.isNative) return; // l'app Android ha già i file dentro
   const isLocal = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   if (isLocal && !new URLSearchParams(location.search).has('sw')) {
     // togliamo eventuali service worker e cache rimasti da una prova con ?sw=1
@@ -1149,6 +1178,30 @@ goToMenu();
 resize();
 requestAnimationFrame(frame);
 setupServiceWorker();
+
+// -------------------------------------------------------------
+// App Android: pubblicità, tasto Indietro, app in background
+// -------------------------------------------------------------
+native.setupAds({
+  onAdStart: () => audio.suspendAudio(),
+  onAdEnd: () => audio.unlockAudio(),
+  onPrivacyRequired: () => $('set-adprivacy').classList.remove('hidden'),
+});
+$('set-adprivacy').addEventListener('click', native.showAdPrivacy);
+// Indietro: chiude la tastiera, poi il pannello aperto, poi mette in pausa,
+// poi torna al menu; dal menu esce dall'app
+native.setupAppEvents({
+  onBack(exit) {
+    const el = document.activeElement;
+    if (el && (el.tagName === 'INPUT' || el.tagName === 'SELECT')) { el.blur(); return; }
+    if (ui.isModalOpen()) { ui.closeModal(); return; }
+    if (state === 'playing') { pauseGame(); return; }
+    if (state === 'paused') { goToMenu(); return; }
+    if (state === 'over') { native.betweenGames(goToMenu); return; }
+    exit();
+  },
+  onPause() { pauseGame(); persist(save); },
+});
 
 // Accesso di debug dalla console del browser (es. dontFall.score).
 // Non serve al gioco: è comodo per i test.

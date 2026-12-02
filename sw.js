@@ -12,7 +12,7 @@
 // =============================================================
 
 // >>> GENERATO DA tools/build_sw.py — NON MODIFICARE A MANO
-const VERSION = 'df217bf0f3';
+const VERSION = '5d9b6d5c9f';
 const FILES = [
   './',
   './assets/background.webp',
@@ -65,6 +65,7 @@ const FILES = [
   './js/haptics.js',
   './js/i18n.js',
   './js/main.js',
+  './js/native.js',
   './js/online.js',
   './js/particles.js',
   './js/physics.js',
