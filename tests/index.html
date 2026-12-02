@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Don't Fall — test</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; margin: 16px; background: #f6f4ff; color: #222; }
+    h1 { font-size: 20px; }
+    .ok { color: #16794a; }
+    .fail { color: #b3261e; font-weight: 600; }
+    pre { background: #fff; padding: 8px; border-radius: 8px; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Don't Fall — test automatici</h1>
+  <p>Aprire da un server locale (es. <code>python -m http.server 8000</code> → <code>/tests/</code>).
+     La fisica gira senza disegno, più veloce del tempo reale.</p>
+  <div id="out">In esecuzione…</div>
+  <script src="../vendor/matter.min.js"></script>
+  <script type="module" src="run.js"></script>
+</body>
+</html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <!--
+    viewport:
+    - width=device-width      → la pagina è larga quanto lo schermo
+    - maximum-scale / user-scalable=no → niente zoom con il pinch o il doppio tap
+    - viewport-fit=cover      → il gioco arriva anche sotto la Dynamic Island
+  -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <!-- Se aggiungi il sito alla schermata Home dell'iPhone, si apre a schermo intero -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Don't Fall">
+  <meta name="theme-color" content="#2c2e93">
+  <title>Don't Fall</title>
+  <meta name="description" content="Impila forme pastello senza far crollare la torre. Un gioco rilassante con la fisica.">
+
+  <!-- PWA: il "manifest" descrive l'app installabile (nome, icone, colori) -->
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <!-- Icone: scheda del browser e schermata Home dell'iPhone -->
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icons-app/favicon-32.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons-app/icon-192.png">
+  <link rel="apple-touch-icon" href="assets/icons-app/apple-touch-icon.png">
+
+  <!-- Anteprima quando si condivide il link (WhatsApp, Telegram, social...) -->
+  <meta property="og:title" content="Don't Fall">
+  <meta property="og:description" content="Impila forme pastello senza far crollare la torre!">
+  <meta property="og:image" content="assets/share-preview.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Le risorse che servono subito: il browser le scarica in anticipo -->
+  <link rel="preload" as="image" href="assets/logo.webp">
+  <link rel="preload" as="font" type="font/woff2" href="vendor/fonts/fredoka-latin.woff2" crossorigin>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Tutto il gioco viene disegnato qui dentro (js/render.js) -->
+  <canvas id="game"></canvas>
+
+  <!-- ============ HUD: informazioni durante la partita ============ -->
+  <div id="hud" class="hud">
+    <!-- Prossimo oggetto, in alto a sinistra -->
+    <div class="next" aria-label="Prossimo oggetto">
+      <span class="next-label">NEXT</span>
+      <canvas id="next-canvas" class="next-canvas"></canvas>
+    </div>
+
+    <!-- Punteggio, record e combo al centro -->
+    <div class="hud-center">
+      <div id="score" class="score">0</div>
+      <div class="hud-best"><span id="hud-best-label">Best</span> <span id="hud-best">0</span></div>
+      <div id="combo" class="combo hidden"></div>
+      <div id="hud-record" class="hud-record">Nuovo record!</div>
+    </div>
+
+    <button id="btn-pause" class="icon-btn" type="button" aria-label="Pausa">
+      <img class="ico ico-pause" src="assets/icons/pause.webp" alt="" aria-hidden="true">
+    </button>
+  </div>
+
+  <!-- ============ Menu principale ============ -->
+  <section id="screen-start" class="screen menu">
+    <h1 class="title">
+      <img class="logo" src="assets/logo.webp" alt="Don't Fall" width="900" height="525">
+    </h1>
+
+    <div class="record-pill">
+      <img class="ico ico-sm" src="assets/icons/record.webp" alt="" aria-hidden="true">
+      <span>Record</span>
+      <strong id="start-best">0</strong>
+    </div>
+
+    <button id="btn-play" class="btn btn-play" type="button">
+      <img class="ico" src="assets/icons/play.webp" alt="" aria-hidden="true">
+      Gioca
+    </button>
+
+    <nav class="menu-grid" aria-label="Menu">
+      <button class="tile" type="button" data-panel="daily">
+        <span class="tile-icon"><img class="tile-img" src="assets/icons/daily.webp" alt="" aria-hidden="true"></span>
+        <span>Sfida del giorno</span>
+      </button>
+      <button class="tile" type="button" data-panel="themes">
+        <span id="dot-themes" class="dot hidden" aria-label="Novità"></span>
+        <span class="tile-icon"><img class="tile-img" src="assets/icons/themes.webp" alt="" aria-hidden="true"></span>
+        <span>Temi</span>
+      </button>
+      <button class="tile" type="button" data-panel="achievements">
+        <span id="dot-achievements" class="dot hidden" aria-label="Novità"></span>
+        <span class="tile-icon"><img class="tile-img" src="assets/icons/achievements.webp" alt="" aria-hidden="true"></span>
+        <span>Obiettivi</span>
+      </button>
+      <button class="tile" type="button" data-panel="settings">
+        <span class="tile-icon"><img class="tile-img" src="assets/icons/settings.webp" alt="" aria-hidden="true"></span>
+        <span>Impostazioni</span>
+      </button>
+    </nav>
+  </section>
+
+  <!-- ============ Pausa ============ -->
+  <section id="screen-pause" class="screen">
+    <div class="card">
+      <h2 class="heading">Pausa</h2>
+      <button id="btn-resume" class="btn btn-play" type="button"><img class="ico" src="assets/icons/play.webp" alt="" aria-hidden="true">Riprendi</button>
+      <div class="row">
+        <button class="btn btn-ghost btn-icon" type="button" data-panel="settings"><img class="ico ico-sm" src="assets/icons/settings.webp" alt="" aria-hidden="true">Impostazioni</button>
+        <button id="btn-menu" class="btn btn-ghost btn-icon" type="button"><img class="ico ico-sm" src="assets/icons/home.webp" alt="" aria-hidden="true">Home</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Game over ============ -->
+  <section id="screen-over" class="screen">
+    <div class="card">
+      <h2 class="heading">Game over</h2>
+      <p id="over-mode" class="mode-label hidden"></p>
+      <p id="new-record" class="badge hidden">Nuovo record!</p>
+      <div class="big-score" id="over-score">0</div>
+      <div class="stat-grid">
+        <div><strong id="over-best">0</strong><span id="over-best-label">record</span></div>
+        <div><strong id="over-placed">0</strong><span>oggetti</span></div>
+        <div><strong id="over-perfects">0</strong><span>perfect</span></div>
+        <div><strong id="over-combo">0</strong><span>combo max</span></div>
+      </div>
+      <!-- Ricompense (temi e obiettivi sbloccati) -->
+      <div id="over-rewards" class="rewards hidden"></div>
+      <button id="btn-retry" class="btn btn-play" type="button"><img class="ico" src="assets/icons/retry.webp" alt="" aria-hidden="true">Gioca ancora</button>
+      <div class="row">
+        <button id="btn-home" class="btn btn-ghost btn-icon" type="button"><img class="ico ico-sm" src="assets/icons/home.webp" alt="" aria-hidden="true">Home</button>
+        <button id="btn-share" class="btn btn-ghost btn-icon" type="button"><img class="ico ico-sm" src="assets/icons/share.webp" alt="" aria-hidden="true">Condividi</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Pannelli (finestre sopra le schermate) ============ -->
+  <div id="panel-settings" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="sheet">
+      <h2 id="settings-title" class="sheet-title">Impostazioni</h2>
+      <label class="toggle-row">
+        <span class="row-label"><img class="ico ico-row" src="assets/icons/sound.webp" alt="" aria-hidden="true">Suoni</span>
+        <input id="set-sound" type="checkbox" class="switch">
+      </label>
+      <label class="toggle-row">
+        <span class="row-label"><img class="ico ico-row" src="assets/icons/vibration.webp" alt="" aria-hidden="true"><span>Vibrazione <small id="vibration-note" class="note"></small></span></span>
+        <input id="set-vibration" type="checkbox" class="switch">
+      </label>
+      <label class="toggle-row">
+        <span class="row-label"><img class="ico ico-row" src="assets/icons/motion.webp" alt="" aria-hidden="true"><span>Riduci animazioni <small id="motion-note" class="note"></small></span></span>
+        <input id="set-motion" type="checkbox" class="switch">
+      </label>
+      <button class="btn btn-play" type="button" data-close>Fatto</button>
+    </div>
+  </div>
+
+  <!-- Temi -->
+  <div id="panel-themes" class="modal" role="dialog" aria-modal="true" aria-labelledby="themes-title">
+    <div class="sheet sheet-tall">
+      <h2 id="themes-title" class="sheet-title">Temi</h2>
+      <p class="sheet-text small">Cambiano solo i colori: la fisica è uguale in tutti i temi.</p>
+      <div id="themes-list" class="sheet-scroll scrollable theme-grid"></div>
+      <button class="btn btn-play" type="button" data-close>Fatto</button>
+    </div>
+  </div>
+
+  <!-- Obiettivi, statistiche e classifica -->
+  <div id="panel-achievements" class="modal" role="dialog" aria-modal="true" aria-labelledby="ach-title">
+    <div class="sheet sheet-tall">
+      <h2 id="ach-title" class="sheet-title">Obiettivi</h2>
+      <div class="tabs" role="tablist">
+        <button class="tab" type="button" role="tab" data-tab="achievements">Obiettivi</button>
+        <button class="tab" type="button" role="tab" data-tab="stats">Statistiche</button>
+        <button class="tab" type="button" role="tab" data-tab="leaderboard">Classifica</button>
+      </div>
+      <div id="ach-body" class="sheet-scroll scrollable"></div>
+      <button class="btn btn-play" type="button" data-close>Fatto</button>
+    </div>
+  </div>
+
+  <!-- Sfida del giorno -->
+  <div id="panel-daily" class="modal" role="dialog" aria-modal="true" aria-labelledby="daily-title">
+    <div class="sheet">
+      <h2 id="daily-title" class="sheet-title">Sfida del giorno</h2>
+      <p id="daily-date" class="daily-date"></p>
+      <div class="daily-stats">
+        <div><strong id="daily-best">0</strong><span>record di oggi</span></div>
+        <div><strong id="daily-attempts">0</strong><span>tentativi</span></div>
+      </div>
+      <p class="sheet-text small">Oggi tutti ricevono la stessa sequenza di oggetti.
+        La fisica può variare leggermente da un dispositivo all'altro.</p>
+      <p class="countdown">Nuova sfida tra <strong id="daily-countdown">--:--:--</strong></p>
+      <button id="btn-daily-play" class="btn btn-play" type="button">Gioca la sfida</button>
+      <div id="daily-history" class="daily-history"></div>
+      <button class="btn btn-ghost btn-small" type="button" data-close>Chiudi</button>
+    </div>
+  </div>
+
+  <!-- Pannello generico per messaggi -->
+  <div id="panel-soon" class="modal" role="dialog" aria-modal="true" aria-labelledby="soon-title">
+    <div class="sheet">
+      <h2 id="soon-title" class="sheet-title"></h2>
+      <p id="soon-text" class="sheet-text"></p>
+      <button class="btn btn-play" type="button" data-close>Ok</button>
+    </div>
+  </div>
+
+  <!-- Avviso di nuova versione (PWA) -->
+  <div id="update-bar" class="update-bar" role="status">
+    <span>Nuova versione disponibile</span>
+    <button id="btn-update" class="btn btn-small" type="button">Aggiorna</button>
+  </div>
+
+  <!-- Messaggi brevi (es. "Copiato!") -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Matter.js (motore fisico) incluso nel progetto: funziona anche offline.
+       Poi il nostro codice: type="module" permette di dividerlo in più file
+       (import/export), per questo il gioco va aperto da un server. -->
+  <script src="vendor/matter.min.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

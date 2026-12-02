@@ -1,0 +1,1062 @@
+/* =============================================================
+   Don't Fall — style.css
+   ============================================================= */
+
+/* Font Fredoka incluso nel progetto (licenza SIL Open Font License):
+   un solo file "variabile" copre tutti gli spessori da 500 a 700 */
+@font-face {
+  font-family: "Fredoka";
+  src: url("vendor/fonts/fredoka-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Variabili: i colori del gioco in un posto solo */
+:root {
+  --night: #2c2e93;     /* blu notte (in alto) */
+  --lilac: #c9a3f7;     /* lilla (in basso) */
+  --violet: #c9b0ff;
+  --violet-dark: #9a83d6;
+  --pink: #ffb8d6;
+  --yellow: #fff6b0;
+  --ink: #3b2f86;       /* testo scuro sui pulsanti chiari */
+  --text: #ffffff;
+  --text-soft: rgba(255, 255, 255, 0.72);
+  --glass: rgba(255, 255, 255, 0.14);
+  --card: rgba(46, 38, 128, 0.55);
+  --font: "Fredoka", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* durate delle transizioni (azzerate con "Riduci animazioni") */
+  --t-screen: 0.32s;
+  --t-fast: 0.12s;
+}
+
+/* La pagina non deve mai scorrere, zoomare o selezionare testo */
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--font);
+  color: var(--text);
+
+  touch-action: none;              /* niente gesti del browser (pinch, doppio tap) */
+  overscroll-behavior: none;       /* niente "rimbalzo" della pagina */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;     /* niente menu con pressione lunga su iOS */
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* position: fixed blocca la pagina anche su Safari iOS.
+   Lo sfondo sta qui: il canvas sopra è trasparente. */
+body {
+  position: fixed;
+  inset: 0;
+  background-color: var(--night);
+  /* Immagine del cielo stellato; sotto, una sfumatura con gli stessi colori
+     che si vede mentre l'immagine carica (o se manca). */
+  background-image:
+    url("assets/background.webp"),
+    linear-gradient(180deg, var(--night) 0%, #6a5ee0 50%, var(--lilac) 100%);
+  background-size: cover, cover;
+  background-position: center bottom, center;
+  background-repeat: no-repeat;
+}
+
+/* Il canvas copre tutto lo schermo; la dimensione reale in pixel la imposta main.js */
+#game {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hidden {
+  display: none !important;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;      /* niente ritardo del tocco sui pulsanti */
+}
+
+button:focus-visible,
+.switch:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+
+/* ---------- HUD (durante la partita) ---------- */
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;            /* i tocchi "passano attraverso" e arrivano al canvas */
+  opacity: 0;
+  transition: opacity var(--t-screen) ease;
+}
+
+.hud.visible {
+  opacity: 1;
+}
+
+/* Punteggio, record e combo in alto al centro, sotto la Dynamic Island
+   grazie a safe-area-inset-top */
+.hud-center {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 6px);
+  left: 80px;
+  right: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.score {
+  font-size: 52px;
+  font-weight: 700;
+  line-height: 1.05;
+  text-shadow: 0 3px 12px rgba(10, 8, 40, 0.35);
+}
+
+.hud-best {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--text-soft);
+}
+
+.combo {
+  margin-top: 4px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: rgba(255, 246, 176, 0.92);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(10, 8, 40, 0.25);
+  transition: background var(--t-fast);
+}
+
+/* Più alto il moltiplicatore, più "caldo" il colore */
+.combo[data-mult="2"] { background: rgba(255, 220, 160, 0.95); }
+.combo[data-mult="3"] { background: rgba(255, 196, 214, 0.95); }
+.combo[data-mult="4"] { background: rgba(214, 196, 255, 0.98); }
+
+/* Avviso "Nuovo record!" durante la partita */
+.hud-record {
+  margin-top: 6px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: var(--pink);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0;
+  transform: translateY(-6px) scale(0.9);
+}
+
+.hud-record.show {
+  animation: record-pop 2.2s ease-out forwards;
+}
+
+@keyframes record-pop {
+  0%   { opacity: 0; transform: translateY(-6px) scale(0.8); }
+  12%  { opacity: 1; transform: translateY(0) scale(1.08); }
+  20%  { transform: scale(1); }
+  80%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+
+/* Riquadro NEXT, piccolo, in alto a sinistra */
+.next {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 14px);
+  left: calc(env(safe-area-inset-left) + 14px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 6px 6px;
+  border-radius: 14px;
+  background: var(--glass);
+}
+
+.next-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: var(--text-soft);
+}
+
+.next-canvas {
+  width: 56px;   /* uguale a PREVIEW.cssSize in js/config.js */
+  height: 56px;
+  display: block;
+}
+
+/* Piccola animazione quando il punteggio o la combo aumentano */
+.score.bump,
+.combo.bump {
+  animation: bump 0.28s ease-out;
+}
+
+@keyframes bump {
+  40% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* Pulsante pausa, piccolo, in alto a destra */
+.icon-btn {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 18px);
+  right: calc(env(safe-area-inset-right) + 16px);
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: var(--glass);
+  cursor: pointer;
+  pointer-events: auto;            /* questo invece deve ricevere i tocchi */
+}
+
+/* ---------- Schermate (menu, pausa, game over) ----------
+   Restano sempre nel documento: si mostrano/nascondono con una
+   dissolvenza aggiungendo o togliendo la classe "visible". */
+.screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px);
+  text-align: center;
+  background: rgba(30, 24, 90, 0.38);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(1.03);
+  transition: opacity var(--t-screen) ease, transform var(--t-screen) ease, visibility 0s linear var(--t-screen);
+}
+
+.screen.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition: opacity var(--t-screen) ease, transform var(--t-screen) ease, visibility 0s;
+}
+
+/* Il menu lascia vedere la scena dietro, senza velo scuro */
+.menu {
+  background: linear-gradient(180deg, rgba(30, 24, 90, 0.15), rgba(30, 24, 90, 0.35));
+}
+
+/* Riquadro "vetro" per pausa e game over */
+.card {
+  width: min(100%, 360px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 24px 20px;
+  border-radius: 28px;
+  background: var(--card);
+  box-shadow: 0 20px 50px rgba(10, 8, 40, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.screen.visible .card {
+  animation: card-in 0.38s cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+@keyframes card-in {
+  from { transform: translateY(18px) scale(0.96); opacity: 0; }
+}
+
+.row {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.row .btn {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 10px;
+  font-size: 17px;
+}
+
+.title {
+  margin: 0;
+  line-height: 0;
+}
+
+/* Il logo: largo al massimo 330px, e con un leggero "galleggiamento" */
+.logo {
+  width: min(82vw, 330px);
+  height: auto;
+  filter: drop-shadow(0 10px 18px rgba(20, 12, 70, 0.35));
+  animation: float 3.2s ease-in-out infinite;
+}
+
+@keyframes float {
+  50% { transform: translateY(-6px) rotate(-1deg); }
+}
+
+.record-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--glass);
+  font-size: 17px;
+  color: var(--text-soft);
+}
+
+.record-pill svg {
+  color: var(--yellow);
+}
+
+.record-pill strong {
+  color: var(--text);
+  font-size: 20px;
+}
+
+.heading {
+  margin: 0;
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.big-score {
+  font-size: 84px;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 6px 24px rgba(10, 8, 40, 0.3);
+}
+
+.badge {
+  margin: 0;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: var(--pink);
+  color: var(--ink);
+  font-weight: 700;
+}
+
+/* Il badge del record "pulsa" piano */
+.badge:not(.hidden) {
+  animation: badge-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes badge-pulse {
+  50% { transform: scale(1.07); box-shadow: 0 0 0 8px rgba(255, 184, 214, 0.2); }
+}
+
+/* Statistiche nel game over: griglia 4 colonne */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: 100%;
+}
+
+.stat-grid div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 2px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.stat-grid strong {
+  font-size: 22px;
+}
+
+.stat-grid span {
+  font-size: 11px;
+  color: var(--text-soft);
+}
+
+.rewards {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+/* ---------- Pulsanti ---------- */
+.btn {
+  min-width: 180px;
+  padding: 14px 32px;
+  border: none;
+  border-radius: 999px;
+  font-size: 22px;
+  font-weight: 600;
+  background: var(--violet);
+  color: var(--ink);
+  box-shadow: 0 6px 0 var(--violet-dark), 0 10px 24px rgba(10, 8, 40, 0.3);
+  cursor: pointer;
+  transition: transform var(--t-fast), box-shadow var(--t-fast), filter var(--t-fast);
+}
+
+/* Effetto "premuto" */
+.btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 var(--violet-dark), 0 4px 12px rgba(10, 8, 40, 0.3);
+}
+
+/* Pulsante principale (Gioca): più grande e luminoso */
+.btn-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: min(100%, 300px);
+  padding: 16px 32px;
+  font-size: 26px;
+  background: linear-gradient(180deg, #fff3a8, #ffd98a);
+  box-shadow: 0 6px 0 #e3b45f, 0 12px 28px rgba(10, 8, 40, 0.3);
+}
+
+.btn-play:active {
+  box-shadow: 0 2px 0 #e3b45f, 0 4px 12px rgba(10, 8, 40, 0.3);
+}
+
+.menu .btn-play {
+  animation: breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes breathe {
+  50% { transform: scale(1.04); }
+}
+
+.btn-ghost {
+  background: var(--glass);
+  color: var(--text);
+  box-shadow: none;
+}
+
+.btn-ghost:active {
+  box-shadow: none;
+}
+
+/* Griglia di riquadri del menu */
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  width: min(100%, 360px);
+  margin-top: 6px;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 2px;
+  border: none;
+  border-radius: 18px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.15;
+  transition: transform var(--t-fast);
+}
+
+.tile:active {
+  transform: scale(0.94);
+}
+
+.tile-icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink);
+  box-shadow: 0 5px 0 rgba(130, 110, 200, 0.55), 0 8px 18px rgba(10, 8, 40, 0.25);
+}
+
+.tile:nth-child(1) .tile-icon { background: #ffe9a8; }
+.tile:nth-child(2) .tile-icon { background: #ffd1e3; }
+.tile:nth-child(3) .tile-icon { background: #c9eeff; }
+.tile:nth-child(4) .tile-icon { background: #d9ccff; }
+
+/* ---------- Pannelli (impostazioni ecc.) ---------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(20, 16, 60, 0.5);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity var(--t-screen) ease, visibility 0s linear var(--t-screen);
+}
+
+.modal.visible {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity var(--t-screen) ease, visibility 0s;
+}
+
+.sheet {
+  width: min(100%, 360px);
+  min-width: 0;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px 20px 20px;
+  border-radius: 28px;
+  background: #f7f3ff;
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgba(10, 8, 40, 0.4);
+  transform: translateY(20px) scale(0.97);
+  transition: transform var(--t-screen) cubic-bezier(0.2, 1.3, 0.4, 1);
+}
+
+.modal.visible .sheet {
+  transform: none;
+}
+
+.sheet-title {
+  margin: 0 0 6px;
+  font-size: 26px;
+  text-align: center;
+}
+
+.sheet-text {
+  margin: 0 0 8px;
+  font-size: 16px;
+  line-height: 1.45;
+  text-align: center;
+  color: #5b528f;
+}
+
+/* Testo che si può selezionare e copiare (alternativa a "Condividi") */
+.sheet-text.selectable {
+  user-select: text;
+  -webkit-user-select: text;
+  padding: 10px;
+  border-radius: 12px;
+  background: #ece6ff;
+  word-break: break-word;
+}
+
+.sheet .btn-play {
+  align-self: center;
+  margin-top: 8px;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: #ece6ff;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.note {
+  display: block;
+  font-size: 12px;
+  font-weight: 500;
+  color: #7a71ad;
+}
+
+.note:empty {
+  display: none;
+}
+
+/* Interruttore on/off disegnato in CSS */
+.switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+  width: 52px;
+  height: 32px;
+  margin: 0;
+  border-radius: 999px;
+  background: #cfc6ef;
+  position: relative;
+  cursor: pointer;
+  transition: background var(--t-fast);
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(40, 30, 100, 0.3);
+  transition: transform var(--t-fast);
+}
+
+.switch:checked {
+  background: #9d86f0;
+}
+
+.switch:checked::after {
+  transform: translateX(20px);
+}
+
+.switch:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ---------- Icone (immagini in assets/icons) ---------- */
+.ico {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  object-fit: contain;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.ico-sm { width: 22px; height: 22px; }
+.ico-pause { width: 26px; height: 26px; }
+.ico-row { width: 30px; height: 30px; }
+
+.tile-img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.row-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Medaglie degli obiettivi */
+.list .badge-img {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+}
+
+.list li:not(.done) .badge-img {
+  filter: grayscale(0.3);
+}
+
+/* ---------- Pannelli lunghi con contenuto che scorre ---------- */
+.sheet-tall {
+  max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 40px);
+}
+
+.sheet-scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;             /* qui il dito può scorrere in verticale */
+  min-height: 0;
+  margin: 0 -6px;
+  padding: 2px 6px;
+}
+
+.sheet-text.small {
+  font-size: 13px;
+  margin: -4px 0 4px;
+}
+
+.btn-small {
+  align-self: center;
+  min-width: 140px;
+  padding: 10px 24px;
+  font-size: 16px;
+  color: var(--ink);
+  background: #e4dcff;
+}
+
+/* Puntino "novità" sui riquadri del menu */
+.tile {
+  position: relative;
+}
+
+.dot {
+  position: absolute;
+  top: 4px;
+  right: calc(50% - 32px);
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ff6fa8;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- Temi ---------- */
+.theme-grid {
+  display: grid;
+  /* minmax(0, 1fr): le colonne non si allargano per il testo lungo */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.theme-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 3px solid transparent;
+  border-radius: 20px;
+  background: #ece6ff;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.theme-card.selected {
+  border-color: #9d86f0;
+}
+
+.theme-preview {
+  position: relative;
+  height: 86px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+/* mini torre di 3 blocchi + piattaforma, nei colori del tema */
+.theme-preview .blk {
+  position: absolute;
+  left: 50%;
+  height: 14px;
+  border-radius: 5px;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+}
+
+.theme-name {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.theme-status {
+  font-size: 12px;
+  color: #6f66a3;
+  line-height: 1.25;
+}
+
+.theme-card.locked .theme-preview {
+  filter: grayscale(0.7) brightness(0.8);
+}
+
+.theme-card.locked .theme-preview::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(40, 30, 90, 0.35) url("assets/icons/lock.webp") center / 34px no-repeat;
+}
+
+/* ---------- Obiettivi, statistiche, classifica ---------- */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: #e4dcff;
+}
+
+.tab {
+  flex: 1;
+  padding: 8px 4px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(60, 40, 140, 0.18);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #ece6ff;
+}
+
+.list .icon {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #d9ccff;
+  font-weight: 700;
+}
+
+.list li.done .icon {
+  background: #ffe9a8;
+}
+
+.list li:not(.done) {
+  opacity: 0.6;
+}
+
+.list .main {
+  flex: 1;
+  min-width: 0;
+}
+
+.list .main strong {
+  display: block;
+  font-size: 15px;
+}
+
+.list .main span {
+  font-size: 12px;
+  color: #6f66a3;
+}
+
+.list .value {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.list.plain li {
+  opacity: 1;
+}
+
+.empty {
+  margin: 16px 0;
+  text-align: center;
+  color: #6f66a3;
+}
+
+/* ---------- Sfida del giorno ---------- */
+.daily-date {
+  margin: -6px 0 0;
+  text-align: center;
+  font-weight: 600;
+  color: #6f66a3;
+}
+
+.daily-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.daily-stats div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px;
+  border-radius: 16px;
+  background: #ece6ff;
+}
+
+.daily-stats strong {
+  font-size: 28px;
+}
+
+.daily-stats span {
+  font-size: 12px;
+  color: #6f66a3;
+}
+
+.countdown {
+  margin: 0;
+  text-align: center;
+  font-size: 15px;
+}
+
+.daily-history {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.daily-history span {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #ece6ff;
+  font-size: 12px;
+}
+
+/* Etichetta della modalità nel game over */
+.mode-label {
+  margin: -8px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+/* Ricompense nel game over */
+.reward {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 246, 176, 0.95);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.reward.theme {
+  background: rgba(255, 209, 230, 0.95);
+}
+
+/* ---------- Avviso di aggiornamento ---------- */
+.update-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 16px);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 18px;
+  border-radius: 999px;
+  background: rgba(30, 24, 90, 0.92);
+  font-size: 15px;
+  white-space: nowrap;
+  transform: translate(-50%, 140%);
+  transition: transform 0.3s ease;
+}
+
+.update-bar.visible {
+  transform: translate(-50%, 0);
+}
+
+.update-bar .btn-small {
+  min-width: 0;
+  padding: 8px 16px;
+}
+
+/* ---------- Messaggio breve ---------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 28px);
+  z-index: 20;
+  max-width: calc(100% - 40px);
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: rgba(30, 24, 90, 0.9);
+  font-size: 15px;
+  opacity: 0;
+  transform: translate(-50%, 10px);
+  transition: opacity 0.25s, transform 0.25s;
+  pointer-events: none;
+}
+
+.toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ---------- Riduci animazioni ----------
+   Vale sia con l'impostazione di sistema sia con quella del gioco
+   (main.js aggiunge la classe "reduce-motion" a <html>). */
+.reduce-motion {
+  --t-screen: 0.15s;
+  --t-fast: 0s;
+}
+
+.reduce-motion .logo,
+.reduce-motion .menu .btn-play,
+.reduce-motion .badge,
+.reduce-motion .screen.visible .card,
+.reduce-motion .score.bump,
+.reduce-motion .combo.bump {
+  animation: none;
+}
+
+.reduce-motion .screen,
+.reduce-motion .sheet {
+  transform: none;
+}
+
+.reduce-motion .hud-record.show {
+  animation: record-fade 2.2s linear forwards;
+}
+
+@keyframes record-fade {
+  0%, 85% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+
+/* Schermi bassi (telefono in orizzontale, finestre piccole) */
+@media (max-height: 560px) {
+  .logo { width: min(50vw, 220px); }
+  .big-score { font-size: 56px; }
+  .screen { gap: 10px; }
+  .card { gap: 10px; padding: 16px; }
+}
+
+/* Molto bassi (telefono in orizzontale): tutto più compatto */
+@media (max-height: 430px) {
+  .screen { gap: 6px; padding-top: calc(env(safe-area-inset-top) + 8px); padding-bottom: calc(env(safe-area-inset-bottom) + 8px); }
+  .logo { width: min(40vw, 160px); }
+  .record-pill { padding: 4px 14px; font-size: 15px; }
+  .btn-play { padding: 10px 28px; font-size: 22px; }
+  .menu-grid { margin-top: 0; gap: 6px; }
+  .tile { padding: 4px 2px; gap: 3px; }
+  .tile-icon { width: 44px; height: 44px; border-radius: 14px; }
+  .tile-img { width: 32px; height: 32px; }
+  .big-score { font-size: 44px; }
+  .heading { font-size: 28px; }
+}

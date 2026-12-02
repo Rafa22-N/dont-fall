@@ -1,0 +1,6 @@
+# Impostazioni locali dell'editor / di Claude Code
+.claude/
+
+# File temporanei
+__pycache__/
+*.zip
