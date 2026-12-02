@@ -101,6 +101,8 @@ test('Stabilità: pezzo in equilibrio NON cade, pezzo sbilanciato cade', () => {
     ['square', 'rect', 0, false], ['square', 'rect', 8, false], ['square', 'long', 0, false],
     ['rect', 'square', 10, false], ['long', 'rect', 15, false], ['rect', 'rect', 14, false],
     ['trapezoid', 'rect', 8, false], ['square', 'square', 8, false],
+    // il triangolo ha la punta smussata: sopra ci si deve poter appoggiare
+    ['triangle', 'long', 0, false], ['triangle', 'rect', 6, false], ['triangle', 'square', 6, false],
     ['square', 'rect', 40, true], ['rect', 'rect', 45, true], ['square', 'square', 38, true],
   ];
   const wrong = [];

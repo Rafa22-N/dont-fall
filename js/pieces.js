@@ -61,8 +61,9 @@ export function createGenerator(rng) {
         const i = history.lastIndexOf(type);
         if (i !== -1 && history.length - 1 - i < gap) w = 0;
       }
-      // dopo una forma "difficile" favoriamo una forma con la cima piatta
-      if (last && SHAPES[last].hard && SHAPES[type].flat) w *= DIFFICULTY.afterHardFlatBoost;
+      // dopo una forma "difficile" (triangolo) arriva SEMPRE una forma
+      // piatta e larga, la più facile da appoggiare sul suo ripiano
+      if (last && SHAPES[last].hard) w = SHAPES[type].flat ? w * DIFFICULTY.afterHardFlatBoost : 0;
       weights[type] = w;
     }
 
@@ -129,12 +130,16 @@ export function buildPiece(spec, x, y, palettes = PALETTES) {
     }
 
     case 'triangle': {
-      // polygon con 3 lati nasce con una punta verso sinistra:
-      // lo ruotiamo di 90° così ha la base piatta in basso.
-      const r = S.r * k;
-      body = Bodies.polygon(x, y, 3, r, withCorners(r * CORNERS.triangle));
-      Body.setAngle(body, Math.PI / 2);
-      setGloss(body, body, -0.06, -0.12);
+      // Triangolo con la punta "smussata": in cima resta un piccolo
+      // ripiano piatto, così il pezzo dopo si può ancora appoggiare
+      // (con una punta vera cadrebbe sempre). È un trapezio molto stretto
+      // in alto: la forma disegnata resta quella fisica.
+      const w = S.w * k, h = S.h * k;
+      // raggi degli angoli: in basso a sinistra, in alto a sinistra,
+      // in alto a destra, in basso a destra (punta poco arrotondata)
+      const rb = h * CORNERS.triangle, rt = 2;
+      body = Bodies.trapezoid(x, y, w, h, S.slope, withCorners([rb, rt, rt, rb]));
+      setGloss(body, body, -0.08, -0.12);
       break;
     }
 

@@ -107,7 +107,10 @@ export const SHAPES = {
   long:      { w: 110, h: 24, flat: true },
   rect:      { w: 66, h: 38, flat: true },          // rettangolo corto
   square:    { w: 48, h: 48, flat: true },
-  triangle:  { r: 36, hard: true },                 // r = raggio del cerchio circoscritto
+  // Triangolo con la punta smussata. In Matter.js il ripiano in cima è
+  // largo (1 - slope) × base: con 0.66 resta circa il 34% (≈ 30 unità).
+  // I test: sopra ci stanno rettangoli e quadrati spostati fino a ~9 unità.
+  triangle:  { w: 86, h: 46, slope: 0.66, hard: true },
   trapezoid: { w: 86, h: 38, slope: 0.22, flat: true },
   L:         { len: 80, h: 62, t: 22 },
   T:         { len: 86, h: 60, t: 22, flat: true },

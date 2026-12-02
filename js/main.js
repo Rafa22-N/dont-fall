@@ -303,6 +303,8 @@ function goToMenu() {
   $('start-best').textContent = save.best;
   updateDots();
   setScreen('start');
+  // aggiornamento rimasto in attesa durante la partita: ora è il momento giusto
+  if (pendingUpdate) applyUpdate();
 }
 
 function pauseGame() {
@@ -921,6 +923,18 @@ if (window.visualViewport) window.visualViewport.addEventListener('resize', queu
 // -------------------------------------------------------------
 // PWA: service worker (funzionamento offline e aggiornamenti)
 // -------------------------------------------------------------
+let pendingUpdate = null; // nuova versione scaricata e in attesa
+
+function applyUpdate() {
+  if (!pendingUpdate) return;
+  $('update-bar').classList.remove('visible');
+  pendingUpdate.postMessage('skipWaiting');
+  pendingUpdate = null;
+  // Rete di sicurezza: su alcuni iPhone l'evento "controllerchange" può
+  // non arrivare; in quel caso ricarichiamo noi dopo un attimo.
+  setTimeout(() => location.reload(), 2500);
+}
+
 // In sviluppo (localhost) il service worker è disattivato: terrebbe
 // in cache i file vecchi mentre li modifichi. Per provarlo in locale
 // apri http://localhost:8000/?sw=1
@@ -934,9 +948,14 @@ function setupServiceWorker() {
     return;
   }
 
+  // Una nuova versione è pronta. Se sei nel menu la installiamo subito
+  // (la pagina si ricarica in un attimo, non perdi nulla). Se stai giocando
+  // mostriamo il pulsante "Aggiorna" e la installiamo appena torni al menu.
   const showUpdate = (worker) => {
+    pendingUpdate = worker;
+    if (state === 'menu') { applyUpdate(); return; }
     $('update-bar').classList.add('visible');
-    $('btn-update').onclick = () => worker.postMessage('skipWaiting');
+    $('btn-update').onclick = applyUpdate;
   };
 
   navigator.serviceWorker.register('sw.js').then((reg) => {
