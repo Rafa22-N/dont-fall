@@ -12,7 +12,7 @@
 // =============================================================
 
 // >>> GENERATO DA tools/build_sw.py — NON MODIFICARE A MANO
-const VERSION = '59298740f7';
+const VERSION = '867eca354c';
 const FILES = [
   './',
   './assets/background.webp',

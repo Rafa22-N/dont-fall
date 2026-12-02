@@ -111,8 +111,13 @@ export function applyThemeToPage(theme) {
   root.setProperty('--violet', theme.ui.accent);
   root.setProperty('--violet-dark', theme.ui.accentDark);
   const gradient = `linear-gradient(180deg, ${bg.top} 0%, ${bg.mid} 50%, ${bg.bottom} 100%)`;
-  document.body.style.backgroundImage = bg.image ? `url("${bg.image}"), ${gradient}` : gradient;
-  document.body.style.backgroundColor = bg.top;
+  // Lo sfondo sta su un elemento a parte (#bg) alto quanto TUTTO lo schermo
+  const layer = document.getElementById('bg');
+  layer.style.backgroundImage = bg.image ? `url("${bg.image}"), ${gradient}` : gradient;
+  // dietro a tutto, il colore del fondo dell'immagine: se resta una
+  // striscia scoperta (es. sotto la barra Home dell'iPhone) non si nota
+  document.documentElement.style.backgroundColor = bg.bottom;
+  document.body.style.backgroundColor = bg.bottom;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute('content', bg.top);
 }

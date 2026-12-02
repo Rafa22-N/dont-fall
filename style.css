@@ -50,20 +50,37 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* position: fixed blocca la pagina anche su Safari iOS.
-   Lo sfondo sta qui: il canvas sopra è trasparente. */
+/* position: fixed blocca la pagina anche su Safari iOS */
+html,
+body {
+  background-color: var(--lilac);
+}
+
 body {
   position: fixed;
   inset: 0;
-  background-color: var(--night);
-  /* Immagine del cielo stellato; sotto, una sfumatura con gli stessi colori
-     che si vede mentre l'immagine carica (o se manca). */
+}
+
+/* Sfondo del tema su un livello a parte, alto quanto TUTTO lo schermo.
+   100lvh = altezza "grande" dello schermo (include le zone sotto la barra
+   Home e dietro le barre di Safari): così in basso non resta una striscia
+   di colore unico. 100vh è la riserva per i browser più vecchi. */
+.bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  min-height: 100%;
+  z-index: -1;
   background-image:
     url("assets/background.webp"),
     linear-gradient(180deg, var(--night) 0%, #6a5ee0 50%, var(--lilac) 100%);
   background-size: cover, cover;
   background-position: center bottom, center;
   background-repeat: no-repeat;
+  pointer-events: none;
 }
 
 /* Il canvas copre tutto lo schermo; la dimensione reale in pixel la imposta main.js */

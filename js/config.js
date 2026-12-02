@@ -95,6 +95,8 @@ export const TURN = {
   stillSpeed: 0.05,    // sotto questa velocità (unità per 1/60 s) è "fermo"
   stillAngular: 0.004, // sotto questa velocità angolare (rad per 1/60 s) è "fermo"
   edgeMargin: 8,       // distanza minima dal bordo del mondo durante l'oscillazione
+  spawnSideMin: 0.7,   // il nuovo oggetto compare tra il 70% e il 100% della corsa, su un lato a caso
+  minDropDelay: 0.25,  // secondi dopo la comparsa prima che un tocco lo faccia cadere
 };
 
 // -------------------------------------------------------------

@@ -382,9 +382,17 @@ function showGameOver() {
 // -------------------------------------------------------------
 // L'oggetto in cima: comparsa, oscillazione, caduta
 // -------------------------------------------------------------
+// Il nuovo oggetto compare da un LATO a caso (mai al centro) e parte
+// verso l'interno: così non si può fare punti toccando subito appena
+// compare, bisogna aspettare il momento giusto.
 function spawnObject() {
   current = buildPiece(nextSpec, 0, hangY(), theme.palettes);
-  moveDir = rng() < 0.5 ? -1 : 1;
+  const halfW = (current.bounds.max.x - current.bounds.min.x) / 2;
+  const limit = WORLD.width / 2 - halfW - TURN.edgeMargin;
+  const side = rng() < 0.5 ? -1 : 1;
+  const x = side * limit * (TURN.spawnSideMin + (1 - TURN.spawnSideMin) * rng());
+  Body.setPosition(current, { x, y: hangY() });
+  moveDir = -side; // si muove verso il centro
   // il prossimo è deciso subito, così l'anteprima è già pronta
   nextSpec = nextFromGenerator();
   updatePreview();
@@ -404,6 +412,8 @@ function moveCurrent(dt) {
 
 function dropCurrent() {
   if (state !== 'playing' || !current) return;
+  // tocchi troppo veloci (mentre l'oggetto sta ancora comparendo) non contano
+  if (current.spawnT < TURN.minDropDelay) return;
   current.spawnT = Math.max(current.spawnT, FX.spawnTime); // chiude l'animazione di comparsa
   physics.addPiece(current);
   audio.playRelease();
