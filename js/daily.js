@@ -47,5 +47,5 @@ export function formatCountdown(ms) {
 // 'AAAA-MM-GG' → data leggibile in italiano (es. "2 dic 2026")
 export function formatDay(dateKey) {
   const [y, m, d] = dateKey.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('it-IT', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(document.documentElement.lang === 'en' ? 'en-US' : 'it-IT', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 }

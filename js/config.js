@@ -272,7 +272,8 @@ export const DEFAULT_SETTINGS = {
   sound: true,
   vibration: true,
   reduceMotion: false,      // "Riduci animazioni"
-  motionChosen: false,      // true = l'ha scelto il giocatore (vale più dell'impostazione del telefono)
+  motionChosen: false,
+  lang: 'auto',             // 'auto' = lingua del telefono, oppure 'it' / 'en'      // true = l'ha scelto il giocatore (vale più dell'impostazione del telefono)
 };
 
 export const PREVIEW = {

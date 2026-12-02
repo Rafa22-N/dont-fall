@@ -49,7 +49,7 @@
   <!-- ============ HUD: informazioni durante la partita ============ -->
   <div id="hud" class="hud">
     <!-- Prossimo oggetto, in alto a sinistra -->
-    <div class="next" aria-label="Prossimo oggetto">
+    <div class="next" aria-label="Prossimo oggetto" data-i18n-aria="hud.next">
       <span class="next-label">NEXT</span>
       <canvas id="next-canvas" class="next-canvas"></canvas>
     </div>
@@ -59,10 +59,10 @@
       <div id="score" class="score">0</div>
       <div class="hud-best"><span id="hud-best-label">Best</span> <span id="hud-best">0</span></div>
       <div id="combo" class="combo hidden"></div>
-      <div id="hud-record" class="hud-record">Nuovo record!</div>
+      <div id="hud-record" class="hud-record" data-i18n="hud.record">Nuovo record!</div>
     </div>
 
-    <button id="btn-pause" class="icon-btn" type="button" aria-label="Pausa">
+    <button id="btn-pause" class="icon-btn" type="button" aria-label="Pausa" data-i18n-aria="hud.pause">
       <img class="ico ico-pause" src="assets/icons/pause.webp" alt="" aria-hidden="true">
     </button>
   </div>
@@ -75,33 +75,33 @@
 
     <div class="record-pill">
       <img class="ico ico-sm" src="assets/icons/record.webp" alt="" aria-hidden="true">
-      <span>Record</span>
+      <span data-i18n="menu.record">Record</span>
       <strong id="start-best">0</strong>
     </div>
 
     <button id="btn-play" class="btn btn-play" type="button">
       <img class="ico" src="assets/icons/play.webp" alt="" aria-hidden="true">
-      Gioca
+      <span data-i18n="menu.play">Gioca</span>
     </button>
 
     <nav class="menu-grid" aria-label="Menu">
       <button class="tile" type="button" data-panel="daily">
         <span class="tile-icon"><img class="tile-img" src="assets/icons/daily.webp" alt="" aria-hidden="true"></span>
-        <span>Sfida del giorno</span>
+        <span data-i18n="menu.daily">Sfida del giorno</span>
       </button>
       <button class="tile" type="button" data-panel="themes">
-        <span id="dot-themes" class="dot hidden" aria-label="Novità"></span>
+        <span id="dot-themes" class="dot hidden" aria-label="Novità" data-i18n-aria="menu.new"></span>
         <span class="tile-icon"><img class="tile-img" src="assets/icons/themes.webp" alt="" aria-hidden="true"></span>
-        <span>Temi</span>
+        <span data-i18n="menu.themes">Temi</span>
       </button>
       <button class="tile" type="button" data-panel="achievements">
-        <span id="dot-achievements" class="dot hidden" aria-label="Novità"></span>
+        <span id="dot-achievements" class="dot hidden" aria-label="Novità" data-i18n-aria="menu.new"></span>
         <span class="tile-icon"><img class="tile-img" src="assets/icons/achievements.webp" alt="" aria-hidden="true"></span>
-        <span>Obiettivi</span>
+        <span data-i18n="menu.achievements">Obiettivi</span>
       </button>
       <button class="tile" type="button" data-panel="settings">
         <span class="tile-icon"><img class="tile-img" src="assets/icons/settings.webp" alt="" aria-hidden="true"></span>
-        <span>Impostazioni</span>
+        <span data-i18n="menu.settings">Impostazioni</span>
       </button>
     </nav>
   </section>
@@ -109,11 +109,11 @@
   <!-- ============ Pausa ============ -->
   <section id="screen-pause" class="screen">
     <div class="card">
-      <h2 class="heading">Pausa</h2>
-      <button id="btn-resume" class="btn btn-play" type="button"><img class="ico" src="assets/icons/play.webp" alt="" aria-hidden="true">Riprendi</button>
+      <h2 class="heading" data-i18n="pause.title">Pausa</h2>
+      <button id="btn-resume" class="btn btn-play" type="button"><img class="ico" src="assets/icons/play.webp" alt="" aria-hidden="true"><span data-i18n="pause.resume">Riprendi</span></button>
       <div class="row">
-        <button class="btn btn-ghost btn-icon" type="button" data-panel="settings"><img class="ico ico-sm" src="assets/icons/settings.webp" alt="" aria-hidden="true">Impostazioni</button>
-        <button id="btn-menu" class="btn btn-ghost btn-icon" type="button"><img class="ico ico-sm" src="assets/icons/home.webp" alt="" aria-hidden="true">Home</button>
+        <button class="btn btn-ghost btn-icon" type="button" data-panel="settings"><img class="ico ico-sm" src="assets/icons/settings.webp" alt="" aria-hidden="true"><span data-i18n="menu.settings">Impostazioni</span></button>
+        <button id="btn-menu" class="btn btn-ghost btn-icon" type="button"><img class="ico ico-sm" src="assets/icons/home.webp" alt="" aria-hidden="true"><span data-i18n="common.home">Home</span></button>
       </div>
     </div>
   </section>
@@ -121,31 +121,31 @@
   <!-- ============ Game over ============ -->
   <section id="screen-over" class="screen">
     <div class="card">
-      <h2 class="heading">Game over</h2>
+      <h2 class="heading" data-i18n="over.title">Game over</h2>
       <p id="over-mode" class="mode-label hidden"></p>
-      <p id="new-record" class="badge hidden">Nuovo record!</p>
+      <p id="new-record" class="badge hidden" data-i18n="over.newRecord">Nuovo record!</p>
       <div class="big-score" id="over-score">0</div>
       <div class="stat-grid">
         <div><strong id="over-best">0</strong><span id="over-best-label">record</span></div>
-        <div><strong id="over-placed">0</strong><span>oggetti</span></div>
-        <div><strong id="over-perfects">0</strong><span>perfect</span></div>
-        <div><strong id="over-combo">0</strong><span>combo max</span></div>
+        <div><strong id="over-placed">0</strong><span data-i18n="over.placed">oggetti</span></div>
+        <div><strong id="over-perfects">0</strong><span data-i18n="over.perfects">perfect</span></div>
+        <div><strong id="over-combo">0</strong><span data-i18n="over.combo">combo max</span></div>
       </div>
       <!-- Ricompense (temi e obiettivi sbloccati) -->
       <div id="over-rewards" class="rewards hidden"></div>
       <!-- Classifica mondiale: nickname (la prima volta) e posizione -->
       <form id="over-nick" class="nick-form hidden" autocomplete="off">
-        <label for="over-nick-input" class="nick-label">Scegli un nickname per la classifica mondiale</label>
+        <label for="over-nick-input" class="nick-label" data-i18n="over.nickLabel">Scegli un nickname per la classifica mondiale</label>
         <div class="nick-row">
-          <input id="over-nick-input" class="nick-input" type="text" maxlength="16" placeholder="Il tuo nickname" enterkeyhint="done" autocapitalize="off" spellcheck="false">
-          <button class="btn btn-small btn-save" type="submit">Salva</button>
+          <input id="over-nick-input" class="nick-input" type="text" maxlength="16" placeholder="Il tuo nickname" data-i18n-ph="settings.nickPh" enterkeyhint="done" autocapitalize="off" spellcheck="false">
+          <button class="btn btn-small btn-save" type="submit" data-i18n="common.save">Salva</button>
         </div>
       </form>
       <p id="over-rank" class="over-rank hidden"></p>
-      <button id="btn-retry" class="btn btn-play" type="button"><img class="ico" src="assets/icons/retry.webp" alt="" aria-hidden="true">Gioca ancora</button>
+      <button id="btn-retry" class="btn btn-play" type="button"><img class="ico" src="assets/icons/retry.webp" alt="" aria-hidden="true"><span data-i18n="over.retry">Gioca ancora</span></button>
       <div class="row">
-        <button id="btn-home" class="btn btn-ghost btn-icon" type="button"><img class="ico ico-sm" src="assets/icons/home.webp" alt="" aria-hidden="true">Home</button>
-        <button id="btn-share" class="btn btn-ghost btn-icon" type="button"><img class="ico ico-sm" src="assets/icons/share.webp" alt="" aria-hidden="true">Condividi</button>
+        <button id="btn-home" class="btn btn-ghost btn-icon" type="button"><img class="ico ico-sm" src="assets/icons/home.webp" alt="" aria-hidden="true"><span data-i18n="common.home">Home</span></button>
+        <button id="btn-share" class="btn btn-ghost btn-icon" type="button"><img class="ico ico-sm" src="assets/icons/share.webp" alt="" aria-hidden="true"><span data-i18n="over.share">Condividi</span></button>
       </div>
     </div>
   </section>
@@ -153,69 +153,77 @@
   <!-- ============ Pannelli (finestre sopra le schermate) ============ -->
   <div id="panel-settings" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="sheet">
-      <h2 id="settings-title" class="sheet-title">Impostazioni</h2>
+      <h2 id="settings-title" class="sheet-title" data-i18n="menu.settings">Impostazioni</h2>
       <form id="nick-form" class="nick-form" autocomplete="off">
-        <label for="nick-input" class="nick-label">Nickname (classifica mondiale)</label>
+        <label for="nick-input" class="nick-label" data-i18n="settings.nick">Nickname (classifica mondiale)</label>
         <div class="nick-row">
-          <input id="nick-input" class="nick-input" type="text" maxlength="16" placeholder="Il tuo nickname" enterkeyhint="done" autocapitalize="off" spellcheck="false">
-          <button class="btn btn-small btn-save" type="submit">Salva</button>
+          <input id="nick-input" class="nick-input" type="text" maxlength="16" placeholder="Il tuo nickname" data-i18n-ph="settings.nickPh" enterkeyhint="done" autocapitalize="off" spellcheck="false">
+          <button class="btn btn-small btn-save" type="submit" data-i18n="common.save">Salva</button>
         </div>
       </form>
       <label class="toggle-row">
-        <span class="row-label"><img class="ico ico-row" src="assets/icons/sound.webp" alt="" aria-hidden="true">Suoni</span>
+        <span class="row-label"><span class="lang-flag" aria-hidden="true">🌐</span><span data-i18n="settings.language">Lingua</span></span>
+        <select id="set-lang" class="lang-select">
+          <option value="auto">Auto</option>
+          <option value="it">Italiano</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+      <label class="toggle-row">
+        <span class="row-label"><img class="ico ico-row" src="assets/icons/sound.webp" alt="" aria-hidden="true"><span data-i18n="settings.sound">Suoni</span></span>
         <input id="set-sound" type="checkbox" class="switch">
       </label>
       <label class="toggle-row">
-        <span class="row-label"><img class="ico ico-row" src="assets/icons/vibration.webp" alt="" aria-hidden="true"><span>Vibrazione <small id="vibration-note" class="note"></small></span></span>
+        <span class="row-label"><img class="ico ico-row" src="assets/icons/vibration.webp" alt="" aria-hidden="true"><span><span data-i18n="settings.vibration">Vibrazione</span> <small id="vibration-note" class="note"></small></span></span>
         <input id="set-vibration" type="checkbox" class="switch">
       </label>
       <label class="toggle-row">
-        <span class="row-label"><img class="ico ico-row" src="assets/icons/motion.webp" alt="" aria-hidden="true"><span>Riduci animazioni <small id="motion-note" class="note"></small></span></span>
+        <span class="row-label"><img class="ico ico-row" src="assets/icons/motion.webp" alt="" aria-hidden="true"><span><span data-i18n="settings.motion">Riduci animazioni</span> <small id="motion-note" class="note"></small></span></span>
         <input id="set-motion" type="checkbox" class="switch">
       </label>
-      <button class="btn btn-play" type="button" data-close>Fatto</button>
+      <button class="btn btn-play" type="button" data-close data-i18n="common.done">Fatto</button>
     </div>
   </div>
 
   <!-- Temi -->
   <div id="panel-themes" class="modal" role="dialog" aria-modal="true" aria-labelledby="themes-title">
     <div class="sheet sheet-tall">
-      <h2 id="themes-title" class="sheet-title">Temi</h2>
-      <p class="sheet-text small">Cambiano solo i colori: la fisica è uguale in tutti i temi.</p>
+      <h2 id="themes-title" class="sheet-title" data-i18n="menu.themes">Temi</h2>
+      <p class="sheet-text small" data-i18n="themes.text">Cambiano solo i colori: la fisica è uguale in tutti i temi.</p>
       <div id="themes-list" class="sheet-scroll scrollable theme-grid"></div>
-      <button class="btn btn-play" type="button" data-close>Fatto</button>
+      <button class="btn btn-play" type="button" data-close data-i18n="common.done">Fatto</button>
     </div>
   </div>
 
   <!-- Obiettivi, statistiche e classifica -->
   <div id="panel-achievements" class="modal" role="dialog" aria-modal="true" aria-labelledby="ach-title">
     <div class="sheet sheet-tall">
-      <h2 id="ach-title" class="sheet-title">Obiettivi</h2>
+      <h2 id="ach-title" class="sheet-title" data-i18n="menu.achievements">Obiettivi</h2>
       <div class="tabs" role="tablist">
-        <button class="tab" type="button" role="tab" data-tab="achievements">Obiettivi</button>
-        <button class="tab" type="button" role="tab" data-tab="stats">Statistiche</button>
-        <button class="tab" type="button" role="tab" data-tab="leaderboard">Classifica</button>
+        <button class="tab" type="button" role="tab" data-tab="achievements" data-i18n="ach.tabAch">Obiettivi</button>
+        <button class="tab" type="button" role="tab" data-tab="stats" data-i18n="ach.tabStats">Statistiche</button>
+        <button class="tab" type="button" role="tab" data-tab="leaderboard" data-i18n="ach.tabBoard">Classifica</button>
       </div>
       <div id="ach-body" class="sheet-scroll scrollable"></div>
-      <button class="btn btn-play" type="button" data-close>Fatto</button>
+      <button class="btn btn-play" type="button" data-close data-i18n="common.done">Fatto</button>
     </div>
   </div>
 
   <!-- Sfida del giorno -->
   <div id="panel-daily" class="modal" role="dialog" aria-modal="true" aria-labelledby="daily-title">
     <div class="sheet">
-      <h2 id="daily-title" class="sheet-title">Sfida del giorno</h2>
+      <h2 id="daily-title" class="sheet-title" data-i18n="menu.daily">Sfida del giorno</h2>
       <p id="daily-date" class="daily-date"></p>
       <div class="daily-stats">
-        <div><strong id="daily-best">0</strong><span>record di oggi</span></div>
-        <div><strong id="daily-attempts">0</strong><span>tentativi</span></div>
+        <div><strong id="daily-best">0</strong><span data-i18n="daily.todayBest">record di oggi</span></div>
+        <div><strong id="daily-attempts">0</strong><span data-i18n="daily.attempts">tentativi</span></div>
       </div>
-      <p class="sheet-text small">Oggi tutti ricevono la stessa sequenza di oggetti.
+      <p class="sheet-text small" data-i18n="daily.text">Oggi tutti ricevono la stessa sequenza di oggetti.
         La fisica può variare leggermente da un dispositivo all'altro.</p>
-      <p class="countdown">Nuova sfida tra <strong id="daily-countdown">--:--:--</strong></p>
+      <p class="countdown"><span data-i18n="daily.next">Nuova sfida tra</span> <strong id="daily-countdown">--:--:--</strong></p>
       <button id="btn-daily-play" class="btn btn-play" type="button">Gioca la sfida</button>
       <div id="daily-history" class="daily-history"></div>
-      <button class="btn btn-ghost btn-small" type="button" data-close>Chiudi</button>
+      <button class="btn btn-ghost btn-small" type="button" data-close data-i18n="common.close">Chiudi</button>
     </div>
   </div>
 
@@ -224,7 +232,7 @@
     <div class="sheet">
       <h2 id="soon-title" class="sheet-title"></h2>
       <p id="soon-text" class="sheet-text"></p>
-      <button class="btn btn-play" type="button" data-close>Ok</button>
+      <button class="btn btn-play" type="button" data-close data-i18n="common.ok">Ok</button>
     </div>
   </div>
 

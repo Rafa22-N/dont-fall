@@ -26,6 +26,7 @@ import { ACHIEVEMENTS, unlockAchievements } from './achievements.js';
 import { utcDateKey, dailySeed, msUntilNextDaily, formatCountdown, formatDay } from './daily.js';
 import { recordGame } from './progress.js';
 import * as online from './online.js';
+import { t, t as tr, setLang, locale } from './i18n.js'; // tr: dove "t" è già un tema
 import { createRng, randomSeed } from './rng.js';
 import { createGenerator, buildPiece, speedFor, tierFor } from './pieces.js';
 import { createPhysics } from './physics.js';
@@ -102,6 +103,8 @@ const systemReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function applySettings() {
   const s = save.settings;
+  setLang(s.lang);
+  $('set-lang').value = s.lang;
   audio.setEnabled(s.sound);
   haptics.setEnabled(s.vibration);
   // Di base seguiamo l'impostazione del telefono ("Riduci movimento"), ma
@@ -115,11 +118,11 @@ function applySettings() {
   $('set-sound').checked = s.sound;
   $('set-vibration').checked = s.vibration && haptics.supported;
   $('set-vibration').disabled = !haptics.supported;
-  $('vibration-note').textContent = !haptics.supported ? 'Non supportata da questo browser'
-    : haptics.limitedSupport ? 'Su iPhone: un piccolo tap quando lasci cadere un oggetto' : '';
+  $('vibration-note').textContent = !haptics.supported ? t('settings.vibrationNo')
+    : haptics.limitedSupport ? t('settings.vibrationIos') : '';
   $('set-motion').checked = reduced;
   $('motion-note').textContent = systemReduced.matches && !s.motionChosen
-    ? 'Attivo perché il telefono ha "Riduci movimento": puoi spegnerlo qui' : '';
+    ? t('settings.motionSystem') : '';
 }
 
 function bindSettings() {
@@ -137,6 +140,11 @@ function bindSettings() {
   $('set-motion').addEventListener('change', (e) => {
     save.settings.reduceMotion = e.target.checked;
     save.settings.motionChosen = true; // da ora decide il giocatore, non il telefono
+    applySettings();
+    persist(save);
+  });
+  $('set-lang').addEventListener('change', (e) => {
+    save.settings.lang = e.target.value;
     applySettings();
     persist(save);
   });
@@ -217,7 +225,7 @@ function setScreen(name) {
 
 function updateHud() {
   ui.countTo(scoreEl, score.score, FX.scoreCountTime, reduced);
-  $('hud-best-label').textContent = mode === 'daily' ? 'Sfida · Best' : 'Best';
+  $('hud-best-label').textContent = mode === 'daily' ? t('hud.dailyBest') : t('hud.best');
   $('hud-best').textContent = Math.max(bestAtStart, score.score);
   // la combo si vede solo quando è attiva (almeno 2 Perfect di fila)
   if (score.combo >= 2) {
@@ -349,9 +357,9 @@ function gameOver() {
 
   $('new-record').classList.toggle('hidden', !isRecord);
   $('over-mode').classList.toggle('hidden', mode !== 'daily');
-  $('over-mode').textContent = mode === 'daily' ? `Sfida del giorno · ${formatDay(dateKey)}` : '';
+  $('over-mode').textContent = mode === 'daily' ? t('over.dailyMode', { day: formatDay(dateKey) }) : '';
   $('over-best').textContent = mode === 'daily' ? save.daily.results[dateKey].best : save.best;
-  $('over-best-label').textContent = mode === 'daily' ? 'record oggi' : 'record';
+  $('over-best-label').textContent = mode === 'daily' ? t('over.recordToday') : t('over.record');
   $('over-placed').textContent = score.placed;
   $('over-perfects').textContent = score.perfects;
   $('over-combo').textContent = score.bestCombo;
@@ -364,8 +372,8 @@ function gameOver() {
 function renderRewards(result) {
   const box = $('over-rewards');
   box.replaceChildren();
-  for (const a of result.newAchievements) box.append(chip(`Obiettivo: ${a.name}`, 'reward'));
-  for (const t of result.newThemes) box.append(chip(`Nuovo tema: ${t.name}`, 'reward theme'));
+  for (const a of result.newAchievements) box.append(chip(t('reward.achievement', { name: a.name }), 'reward'));
+  for (const th of result.newThemes) box.append(chip(t('reward.theme', { name: th.name }), 'reward theme'));
   box.classList.toggle('hidden', box.children.length === 0);
 }
 
@@ -681,15 +689,14 @@ $('btn-menu').addEventListener('click', goToMenu);
 $('btn-home').addEventListener('click', goToMenu);
 $('btn-share').addEventListener('click', async () => {
   const url = location.origin + location.pathname;
-  const text = mode === 'daily'
-    ? `${SHARE.text(score.score, score.placed)} (Sfida del giorno ${dateKey})`
-    : SHARE.text(score.score, score.placed);
+  const base = t('share.text', { score: score.score, placed: score.placed });
+  const text = mode === 'daily' ? `${base} ${t('share.daily', { day: dateKey })}` : base;
   const result = await ui.shareScore({ title: SHARE.title, text, url });
   if (result === 'copied') {
-    ui.toast('Punteggio copiato negli appunti!');
+    ui.toast(t('share.copied'));
   } else if (result === 'failed') {
     // ultima alternativa: mostriamo il testo, da selezionare e copiare a mano
-    $('soon-title').textContent = 'Condividi';
+    $('soon-title').textContent = t('share.title');
     $('soon-text').textContent = `${text} ${url}`;
     $('soon-text').classList.add('selectable');
     ui.openModal('panel-soon');
@@ -740,11 +747,11 @@ function renderThemes() {
     name.textContent = t.name;
     const status = document.createElement('span');
     status.className = 'theme-status';
-    status.textContent = t.id === theme.id ? 'In uso' : unlocked ? 'Tocca per usarlo' : `Bloccato: ${t.unlock.text}`;
+    status.textContent = t.id === theme.id ? tr('themes.inUse') : unlocked ? tr('themes.tap') : tr('themes.locked', { text: tr(`unlock.${t.id}`) });
     card.append(preview, name, status);
 
     card.addEventListener('click', () => {
-      if (!unlocked) { ui.toast(`Per sbloccarlo: ${t.unlock.text.toLowerCase()}`); return; }
+      if (!unlocked) { ui.toast(tr('themes.unlockToast', { text: tr(`unlock.${t.id}`).toLowerCase() })); return; }
       theme = t;
       save.themes.selected = t.id;
       persist(save);
@@ -812,38 +819,38 @@ function renderAchievements() {
         // medaglia colorata se sbloccato, lucchetto grigio se no
         img: `assets/badges/${when ? a.id : 'locked'}.webp`,
         title: a.name,
-        sub: when ? `${a.desc} · ${new Date(when).toLocaleDateString('it-IT')}` : a.desc,
+        sub: when ? `${t(`ach.${a.id}`)} · ${new Date(when).toLocaleDateString(locale())}` : t(`ach.${a.id}`),
         done: Boolean(when),
       }));
     }
   } else if (achTab === 'stats') {
     ul.classList.add('plain');
     const rows = [
-      ['Partite giocate', st.gamesPlayed],
-      ['Record (classica)', save.best],
-      ['Oggetti impilati in totale', st.totalPlaced],
-      ['Più oggetti in una partita', st.bestPlaced],
-      ['Perfect Drop in totale', st.totalPerfects],
-      ['Combo migliore', st.bestCombo],
-      ['Sfide del giorno completate', st.dailyCompleted],
-      ['Obiettivi', `${Object.keys(save.achievements).length}/${ACHIEVEMENTS.length}`],
-      ['Temi sbloccati', `${save.themes.unlocked.length}/${THEMES.length}`],
+      [t('stats.games'), st.gamesPlayed],
+      [t('stats.best'), save.best],
+      [t('stats.totalPlaced'), st.totalPlaced],
+      [t('stats.bestPlaced'), st.bestPlaced],
+      [t('stats.totalPerfects'), st.totalPerfects],
+      [t('stats.bestCombo'), st.bestCombo],
+      [t('stats.daily'), st.dailyCompleted],
+      [t('stats.achievements'), `${Object.keys(save.achievements).length}/${ACHIEVEMENTS.length}`],
+      [t('stats.themes'), `${save.themes.unlocked.length}/${THEMES.length}`],
     ];
     for (const [title, value] of rows) ul.append(listItem({ title, value }));
   } else {
     ul.classList.add('plain');
     renderWorldBoard(body);
-    body.append(sectionTitle('Le tue partite migliori'));
+    body.append(sectionTitle(t('board.mine')));
     if (save.leaderboard.length === 0) {
       const p = document.createElement('p');
       p.className = 'empty';
-      p.textContent = 'Nessuna partita ancora. Gioca in modalità classica per entrare in classifica!';
+      p.textContent = t('board.noGames');
       body.append(p);
       return;
     }
     save.leaderboard.forEach((e, i) => {
-      const date = e.date ? new Date(e.date).toLocaleDateString('it-IT') : '';
-      ul.append(listItem({ icon: i + 1, title: `${e.score} punti`, sub: `${e.placed} oggetti · ${e.perfects} perfect · ${date}` }));
+      const date = e.date ? new Date(e.date).toLocaleDateString(locale()) : '';
+      ul.append(listItem({ icon: i + 1, title: t('board.points', { n: e.score }), sub: t('board.row', { placed: e.placed, perfects: e.perfects, date }) }));
     });
   }
   body.append(ul);
@@ -899,11 +906,11 @@ function bindNickForm(formId, inputId) {
     const nick = online.cleanNick(input.value);
     if (!nick) {
       input.classList.add('invalid');
-      ui.toast('Da 2 a 16 caratteri: lettere, numeri, spazio, _ - .', 2600);
+      ui.toast(t('nick.invalid'), 2600);
       return;
     }
     input.blur();
-    ui.toast('Nickname salvato!');
+    ui.toast(t('nick.saved'));
     await setNick(nick);
     if (formId === 'over-nick') showOnlineOver();
   });
@@ -922,24 +929,24 @@ async function showOnlineOver() {
     return;
   }
   rank.classList.remove('hidden');
-  rank.textContent = 'Classifica mondiale…';
+  rank.textContent = t('over.rankLoading');
   const data = (await syncBest()) || (await online.fetchTop(save.profile.id).catch(() => null));
   if (data) worldCache = data;
   if (data && data.me) {
-    rank.replaceChildren('Classifica mondiale: ', Object.assign(document.createElement('strong'), { textContent: `#${data.me.rank}` }));
+    rank.replaceChildren(t('over.rank'), Object.assign(document.createElement('strong'), { textContent: `#${data.me.rank}` }));
   } else {
-    rank.textContent = 'Classifica mondiale non raggiungibile (sei offline?)';
+    rank.textContent = t('over.rankOffline');
   }
 }
 
 // Elenco dei primi 50 dentro il pannello Obiettivi → Classifica
 function renderWorldBoard(body) {
   const box = document.createElement('div');
-  body.append(sectionTitle('Classifica mondiale'), box);
+  body.append(sectionTitle(t('board.world')), box);
   if (!save.profile.nick) {
     const p = document.createElement('p');
     p.className = 'empty';
-    p.textContent = 'Scegli un nickname in Impostazioni per entrare nella classifica mondiale.';
+    p.textContent = t('board.noNick');
     box.append(p);
   }
   const draw = (data) => {
@@ -947,14 +954,14 @@ function renderWorldBoard(body) {
     if (!data) {
       const p = document.createElement('p');
       p.className = 'empty loading';
-      p.textContent = 'Classifica non raggiungibile. Riprova quando sei online.';
+      p.textContent = t('board.offline');
       box.append(p);
       return;
     }
     if (data.entries.length === 0) {
       const p = document.createElement('p');
       p.className = 'empty loading';
-      p.textContent = 'Ancora nessuno in classifica: sii il primo!';
+      p.textContent = t('board.empty');
       box.append(p);
       return;
     }
@@ -966,7 +973,7 @@ function renderWorldBoard(body) {
       ul.append(li);
     }
     if (data.me && data.me.rank > data.entries.length) {
-      const li = listItem({ icon: data.me.rank, title: `${save.profile.nick} (tu)`, value: data.me.score });
+      const li = listItem({ icon: data.me.rank, title: t('board.you', { nick: save.profile.nick }), value: data.me.score });
       li.classList.add('me');
       ul.append(li);
     }
@@ -976,7 +983,7 @@ function renderWorldBoard(body) {
   else {
     const p = document.createElement('p');
     p.className = 'empty loading';
-    p.textContent = 'Caricamento…';
+    p.textContent = t('board.loading');
     box.append(p);
   }
   syncBest()
@@ -1018,7 +1025,7 @@ function renderDaily() {
   $('daily-date').textContent = formatDay(today);
   $('daily-best').textContent = result ? result.best : 0;
   $('daily-attempts').textContent = result ? result.attempts : 0;
-  $('btn-daily-play').textContent = result ? 'Riprova la sfida' : 'Gioca la sfida';
+  $('btn-daily-play').textContent = result ? t('daily.retry') : t('daily.play');
 
   // ultimi giorni giocati
   const history = $('daily-history');
