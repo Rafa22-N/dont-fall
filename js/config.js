@@ -287,6 +287,6 @@ export const STORAGE_KEYS = {
 
 // Testo e link per "Condividi"
 export const SHARE = {
-  title: "Don't Fall",
-  text: (score, placed) => `Ho fatto ${score} punti a Don't Fall impilando ${placed} oggetti! Riesci a fare meglio?`,
+  title: 'Fallivo',
+  text: (score, placed) => `Ho fatto ${score} punti a Fallivo impilando ${placed} oggetti! Riesci a fare meglio?`,
 };
