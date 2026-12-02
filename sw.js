@@ -12,7 +12,7 @@
 // =============================================================
 
 // >>> GENERATO DA tools/build_sw.py — NON MODIFICARE A MANO
-const VERSION = 'f28418a073';
+const VERSION = '59298740f7';
 const FILES = [
   './',
   './assets/background.webp',
@@ -86,8 +86,9 @@ const CACHE = `dontfall-${VERSION}`;
 // 1. Installazione: scarica e salva tutti i file della nuova versione
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)));
-  // NON chiamiamo skipWaiting qui: la nuova versione aspetta che il
-  // giocatore tocchi "Aggiorna" (così non cambia nulla a metà partita)
+  // Si attiva subito, senza aspettare: la pagina poi si ricarica da sola
+  // quando il giocatore è nel menu (vedi main.js), mai a metà partita
+  self.skipWaiting();
 });
 
 // 2. Attivazione: cancella le cache delle versioni precedenti

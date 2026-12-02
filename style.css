@@ -959,33 +959,6 @@ button:focus-visible,
   background: rgba(255, 209, 230, 0.95);
 }
 
-/* ---------- Avviso di aggiornamento ---------- */
-.update-bar {
-  position: fixed;
-  left: 50%;
-  bottom: calc(env(safe-area-inset-bottom) + 16px);
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 8px 8px 18px;
-  border-radius: 999px;
-  background: rgba(30, 24, 90, 0.92);
-  font-size: 15px;
-  white-space: nowrap;
-  transform: translate(-50%, 140%);
-  transition: transform 0.3s ease;
-}
-
-.update-bar.visible {
-  transform: translate(-50%, 0);
-}
-
-.update-bar .btn-small {
-  min-width: 0;
-  padding: 8px 16px;
-}
-
 /* ---------- Messaggio breve ---------- */
 .toast {
   position: fixed;
