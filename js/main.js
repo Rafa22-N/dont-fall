@@ -103,7 +103,9 @@ function applySettings() {
   const s = save.settings;
   audio.setEnabled(s.sound);
   haptics.setEnabled(s.vibration);
-  reduced = systemReduced.matches || s.reduceMotion;
+  // Di base seguiamo l'impostazione del telefono ("Riduci movimento"), ma
+  // se il giocatore ha scelto lui (motionChosen) vale la sua scelta
+  reduced = s.motionChosen ? s.reduceMotion : (systemReduced.matches || s.reduceMotion);
   particles.setReduced(reduced);
   document.documentElement.classList.toggle('reduce-motion', reduced);
 
@@ -111,10 +113,11 @@ function applySettings() {
   $('set-sound').checked = s.sound;
   $('set-vibration').checked = s.vibration && haptics.supported;
   $('set-vibration').disabled = !haptics.supported;
-  $('vibration-note').textContent = haptics.supported ? '' : 'Non supportata da questo browser';
+  $('vibration-note').textContent = !haptics.supported ? 'Non supportata da questo browser'
+    : haptics.limitedSupport ? 'Su iPhone: un piccolo tap quando lasci cadere un oggetto' : '';
   $('set-motion').checked = reduced;
-  $('set-motion').disabled = systemReduced.matches;
-  $('motion-note').textContent = systemReduced.matches ? 'Attivo nelle impostazioni del dispositivo' : '';
+  $('motion-note').textContent = systemReduced.matches && !s.motionChosen
+    ? 'Attivo perché il telefono ha "Riduci movimento": puoi spegnerlo qui' : '';
 }
 
 function bindSettings() {
@@ -131,6 +134,7 @@ function bindSettings() {
   });
   $('set-motion').addEventListener('change', (e) => {
     save.settings.reduceMotion = e.target.checked;
+    save.settings.motionChosen = true; // da ora decide il giocatore, non il telefono
     applySettings();
     persist(save);
   });
@@ -417,6 +421,7 @@ function dropCurrent() {
   current.spawnT = Math.max(current.spawnT, FX.spawnTime); // chiude l'animazione di comparsa
   physics.addPiece(current);
   audio.playRelease();
+  haptics.drop(); // su iPhone è l'unico momento in cui il "tap" funziona
   lastDropped = current;
   current = null;
   waitTimer = 0;
@@ -657,6 +662,11 @@ document.addEventListener('click', (e) => {
     audio.playClick();
   }
 });
+
+// Su iPhone l'audio si può sbloccare solo con eventi di "fine tocco"
+// (touchend / pointerup), non con pointerdown: li ascoltiamo su tutta la pagina
+document.addEventListener('touchend', audio.unlockAudio, { passive: true });
+document.addEventListener('pointerup', audio.unlockAudio, { passive: true });
 
 $('btn-play').addEventListener('click', () => startGame('classic'));
 $('btn-retry').addEventListener('click', () => startGame()); // stessa modalità, un solo tocco

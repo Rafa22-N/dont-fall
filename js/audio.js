@@ -37,10 +37,28 @@ export function unlockAudio() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return; // browser senza Web Audio: il gioco funziona muto
+    // iPhone (iOS 17+): suona come un'app di giochi, anche con l'interruttore
+    // laterale su silenzioso (altrimenti la Web Audio API resta muta)
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* ignora */ }
     ctx = new AC();
     buildChain();
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  // Su iPhone, dopo una chiamata, un'altra app o il telefono bloccato,
+  // l'audio passa nello stato "interrupted" (non solo "suspended"):
+  // va ripreso in entrambi i casi, altrimenti il gioco resta muto.
+  if (ctx.state !== 'running') {
+    ctx.resume().catch(() => {});
+    // un suono vuoto dentro al tocco "sblocca" definitivamente l'audio su iOS
+    const silent = ctx.createBufferSource();
+    silent.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+    silent.connect(ctx.destination);
+    silent.start(0);
+  }
+}
+
+// Quando l'app torna in primo piano l'audio va ripreso al prossimo tocco
+export function suspendAudio() {
+  if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
 }
 
 function buildChain() {

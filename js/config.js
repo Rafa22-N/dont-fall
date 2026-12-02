@@ -271,7 +271,8 @@ export const AUDIO = {
 export const DEFAULT_SETTINGS = {
   sound: true,
   vibration: true,
-  reduceMotion: false,      // si somma all'impostazione di sistema prefers-reduced-motion
+  reduceMotion: false,      // "Riduci animazioni"
+  motionChosen: false,      // true = l'ha scelto il giocatore (vale più dell'impostazione del telefono)
 };
 
 export const PREVIEW = {
