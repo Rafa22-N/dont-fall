@@ -1,4 +1,4 @@
-# Don't Fall
+# Fallivo
 
 Gioco web per mobile: impila oggetti dalla forma irregolare senza far crollare la torre.
 Tocca lo schermo (o clicca, o premi la barra spaziatrice) per far cadere l'oggetto che oscilla in cima.
@@ -124,15 +124,15 @@ Se ti dimentichi lo script, i giocatori continueranno a vedere la versione vecch
 
 ### 1. Metti il progetto su GitHub
 
-1. Crea un account su <https://github.com> e un nuovo repository vuoto (es. `dont-fall`), senza README.
+1. Crea un account su <https://github.com> e un nuovo repository vuoto (es. `fallivo`), senza README.
 2. Nella cartella del progetto:
 
 ```powershell
 git init
 git add .
-git commit -m "Prima versione di Don't Fall"
+git commit -m "Prima versione di Fallivo"
 git branch -M main
-git remote add origin https://github.com/TUO-UTENTE/dont-fall.git
+git remote add origin https://github.com/TUO-UTENTE/fallivo.git
 git push -u origin main
 ```
 
@@ -141,9 +141,9 @@ git push -u origin main
 ### 2. Pubblica con Vercel
 
 1. Vai su <https://vercel.com> e accedi con l'account GitHub.
-2. **Add New… → Project**, scegli il repository `dont-fall` e premi **Import**.
+2. **Add New… → Project**, scegli il repository `fallivo` e premi **Import**.
 3. Impostazioni: **Framework Preset** `Other`, **Build Command** vuoto, **Output Directory** vuoto.
-4. Premi **Deploy**. Avrai un indirizzo tipo `https://dont-fall.vercel.app` (già in HTTPS: la PWA funziona).
+4. Premi **Deploy**. Avrai un indirizzo tipo `https://fallivo.vercel.app` (già in HTTPS: la PWA funziona).
 
 Da quel momento ogni `git push` sul ramo `main` ripubblica il gioco.
 Ricorda: `python tools/build_sw.py` prima del commit.
