@@ -133,6 +133,15 @@
       </div>
       <!-- Ricompense (temi e obiettivi sbloccati) -->
       <div id="over-rewards" class="rewards hidden"></div>
+      <!-- Classifica mondiale: nickname (la prima volta) e posizione -->
+      <form id="over-nick" class="nick-form hidden" autocomplete="off">
+        <label for="over-nick-input" class="nick-label">Scegli un nickname per la classifica mondiale</label>
+        <div class="nick-row">
+          <input id="over-nick-input" class="nick-input" type="text" maxlength="16" placeholder="Il tuo nickname" enterkeyhint="done" autocapitalize="off" spellcheck="false">
+          <button class="btn btn-small btn-save" type="submit">Salva</button>
+        </div>
+      </form>
+      <p id="over-rank" class="over-rank hidden"></p>
       <button id="btn-retry" class="btn btn-play" type="button"><img class="ico" src="assets/icons/retry.webp" alt="" aria-hidden="true">Gioca ancora</button>
       <div class="row">
         <button id="btn-home" class="btn btn-ghost btn-icon" type="button"><img class="ico ico-sm" src="assets/icons/home.webp" alt="" aria-hidden="true">Home</button>
@@ -145,6 +154,13 @@
   <div id="panel-settings" class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
     <div class="sheet">
       <h2 id="settings-title" class="sheet-title">Impostazioni</h2>
+      <form id="nick-form" class="nick-form" autocomplete="off">
+        <label for="nick-input" class="nick-label">Nickname (classifica mondiale)</label>
+        <div class="nick-row">
+          <input id="nick-input" class="nick-input" type="text" maxlength="16" placeholder="Il tuo nickname" enterkeyhint="done" autocapitalize="off" spellcheck="false">
+          <button class="btn btn-small btn-save" type="submit">Salva</button>
+        </div>
+      </form>
       <label class="toggle-row">
         <span class="row-label"><img class="ico ico-row" src="assets/icons/sound.webp" alt="" aria-hidden="true">Suoni</span>
         <input id="set-sound" type="checkbox" class="switch">

@@ -12,7 +12,7 @@
 // =============================================================
 
 // >>> GENERATO DA tools/build_sw.py — NON MODIFICARE A MANO
-const VERSION = '18e870ccf7';
+const VERSION = '898103f4c9';
 const FILES = [
   './',
   './assets/background.webp',
@@ -64,6 +64,7 @@ const FILES = [
   './js/daily.js',
   './js/haptics.js',
   './js/main.js',
+  './js/online.js',
   './js/particles.js',
   './js/physics.js',
   './js/pieces.js',
@@ -111,6 +112,7 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return; // risorse esterne: decide il browser
+  if (url.pathname.includes('/api/')) return;       // classifica online: sempre dalla rete
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);

@@ -1050,3 +1050,81 @@ button:focus-visible,
   .big-score { font-size: 44px; }
   .heading { font-size: 28px; }
 }
+
+/* ---------- Nickname e classifica mondiale ---------- */
+.nick-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+.nick-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.nick-row {
+  display: flex;
+  gap: 8px;
+}
+
+/* 16px: sotto questa misura Safari su iPhone fa lo zoom quando scrivi */
+.nick-input {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 2px solid #d9ccff;
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  font: 600 16px var(--font);
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: manipulation;
+}
+
+.nick-input:focus {
+  outline: none;
+  border-color: var(--violet-dark);
+}
+
+.nick-input.invalid {
+  border-color: #ff7aa8;
+}
+
+.nick-row .btn-save {
+  min-width: 0;
+  padding: 10px 16px;
+  margin: 0;
+}
+
+.card .nick-label {
+  color: var(--text);
+}
+
+.over-rank {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-soft);
+}
+
+.over-rank strong {
+  color: var(--yellow);
+}
+
+.list li.me {
+  background: #fff1b8;
+}
+
+.list-title {
+  margin: 14px 0 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #6f66a3;
+}
+
+.list-title:first-child {
+  margin-top: 0;
+}

@@ -25,6 +25,7 @@ import { THEMES, getTheme, unlockThemes, applyThemeToPage, themeGradient } from 
 import { ACHIEVEMENTS, unlockAchievements } from './achievements.js';
 import { utcDateKey, dailySeed, msUntilNextDaily, formatCountdown, formatDay } from './daily.js';
 import { recordGame } from './progress.js';
+import * as online from './online.js';
 import { createRng, randomSeed } from './rng.js';
 import { createGenerator, buildPiece, speedFor, tierFor } from './pieces.js';
 import { createPhysics } from './physics.js';
@@ -110,6 +111,7 @@ function applySettings() {
   document.documentElement.classList.toggle('reduce-motion', reduced);
 
   // pannello impostazioni
+  $('nick-input').value = save.profile.nick;
   $('set-sound').checked = s.sound;
   $('set-vibration').checked = s.vibration && haptics.supported;
   $('set-vibration').disabled = !haptics.supported;
@@ -138,6 +140,7 @@ function bindSettings() {
     applySettings();
     persist(save);
   });
+  bindNickForm('nick-form', 'nick-input');
   // se l'utente cambia l'impostazione di sistema mentre gioca
   systemReduced.addEventListener('change', applySettings);
 }
@@ -354,6 +357,7 @@ function gameOver() {
   $('over-combo').textContent = score.bestCombo;
   ui.setNumber($('over-score'), 0);
   renderRewards(lastResult);
+  showOnlineOver();
 }
 
 // Ricompense ottenute in questa partita (obiettivi e temi nuovi)
@@ -828,6 +832,8 @@ function renderAchievements() {
     for (const [title, value] of rows) ul.append(listItem({ title, value }));
   } else {
     ul.classList.add('plain');
+    renderWorldBoard(body);
+    body.append(sectionTitle('Le tue partite migliori'));
     if (save.leaderboard.length === 0) {
       const p = document.createElement('p');
       p.className = 'empty';
@@ -842,6 +848,144 @@ function renderAchievements() {
   }
   body.append(ul);
 }
+
+function sectionTitle(text) {
+  const h = document.createElement('h3');
+  h.className = 'list-title';
+  h.textContent = text;
+  return h;
+}
+
+// -------------------------------------------------------------
+// Classifica mondiale (online)
+// -------------------------------------------------------------
+// Il punteggio inviato è sempre il RECORD della modalità classica.
+// Se l'invio fallisce (offline) si riprova alla prossima occasione.
+let worldCache = null;     // ultima classifica scaricata
+let sending = null;        // invio in corso
+
+function syncBest() {
+  const best = save.leaderboard[0];
+  if (!save.profile.nick || !best || best.score <= save.profile.sent) return Promise.resolve(null);
+  if (sending) return sending;
+  sending = online.submitScore({
+    id: save.profile.id, nick: save.profile.nick,
+    score: best.score, placed: best.placed, perfects: best.perfects,
+  }).then((data) => {
+    save.profile.sent = best.score;
+    persist(save);
+    worldCache = data;
+    return data;
+  }).catch(() => null).finally(() => { sending = null; });
+  return sending;
+}
+
+// Salva il nickname e lo manda al server (anche se il punteggio è già inviato)
+async function setNick(nick) {
+  save.profile.nick = nick;
+  save.profile.sent = 0; // così il record viene reinviato con il nuovo nome
+  persist(save);
+  $('nick-input').value = nick;
+  const data = await syncBest();
+  return data;
+}
+
+function bindNickForm(formId, inputId) {
+  const form = $(formId);
+  const input = $(inputId);
+  input.addEventListener('input', () => input.classList.remove('invalid'));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nick = online.cleanNick(input.value);
+    if (!nick) {
+      input.classList.add('invalid');
+      ui.toast('Da 2 a 16 caratteri: lettere, numeri, spazio, _ - .', 2600);
+      return;
+    }
+    input.blur();
+    ui.toast('Nickname salvato!');
+    await setNick(nick);
+    if (formId === 'over-nick') showOnlineOver();
+  });
+}
+
+// Parte "classifica mondiale" della schermata di game over
+async function showOnlineOver() {
+  const form = $('over-nick');
+  const rank = $('over-rank');
+  form.classList.add('hidden');
+  rank.classList.add('hidden');
+  if (mode !== 'classic' || save.best <= 0) return;
+  if (!save.profile.nick) {
+    $('over-nick-input').value = '';
+    form.classList.remove('hidden');
+    return;
+  }
+  rank.classList.remove('hidden');
+  rank.textContent = 'Classifica mondiale…';
+  const data = (await syncBest()) || (await online.fetchTop(save.profile.id).catch(() => null));
+  if (data) worldCache = data;
+  if (data && data.me) {
+    rank.replaceChildren('Classifica mondiale: ', Object.assign(document.createElement('strong'), { textContent: `#${data.me.rank}` }));
+  } else {
+    rank.textContent = 'Classifica mondiale non raggiungibile (sei offline?)';
+  }
+}
+
+// Elenco dei primi 50 dentro il pannello Obiettivi → Classifica
+function renderWorldBoard(body) {
+  const box = document.createElement('div');
+  body.append(sectionTitle('Classifica mondiale'), box);
+  if (!save.profile.nick) {
+    const p = document.createElement('p');
+    p.className = 'empty';
+    p.textContent = 'Scegli un nickname in Impostazioni per entrare nella classifica mondiale.';
+    box.append(p);
+  }
+  const draw = (data) => {
+    box.querySelectorAll('ul, .loading').forEach((el) => el.remove());
+    if (!data) {
+      const p = document.createElement('p');
+      p.className = 'empty loading';
+      p.textContent = 'Classifica non raggiungibile. Riprova quando sei online.';
+      box.append(p);
+      return;
+    }
+    if (data.entries.length === 0) {
+      const p = document.createElement('p');
+      p.className = 'empty loading';
+      p.textContent = 'Ancora nessuno in classifica: sii il primo!';
+      box.append(p);
+      return;
+    }
+    const ul = document.createElement('ul');
+    ul.className = 'list plain';
+    for (const e of data.entries) {
+      const li = listItem({ icon: e.rank, title: e.nick, value: e.score });
+      if (e.me) li.classList.add('me');
+      ul.append(li);
+    }
+    if (data.me && data.me.rank > data.entries.length) {
+      const li = listItem({ icon: data.me.rank, title: `${save.profile.nick} (tu)`, value: data.me.score });
+      li.classList.add('me');
+      ul.append(li);
+    }
+    box.append(ul);
+  };
+  if (worldCache) draw(worldCache);
+  else {
+    const p = document.createElement('p');
+    p.className = 'empty loading';
+    p.textContent = 'Caricamento…';
+    box.append(p);
+  }
+  syncBest()
+    .then((d) => d || online.fetchTop(save.profile.id))
+    .then((d) => { worldCache = d; draw(d); })
+    .catch(() => { if (!worldCache) draw(null); });
+}
+
+bindNickForm('over-nick', 'over-nick-input');
 
 document.querySelectorAll('#panel-achievements .tab').forEach((tab) => {
   tab.addEventListener('click', () => { achTab = tab.dataset.tab; renderAchievements(); });
@@ -991,6 +1135,8 @@ if (unlockAchievements(save).length + unlockThemes(save).length > 0) persist(sav
 ui.setupModals();
 bindSettings();
 applySettings();
+persist(save);   // salva subito l'id anonimo del giocatore
+syncBest();      // record non ancora inviato (es. eri offline)
 applyTheme();
 goToMenu();
 resize();

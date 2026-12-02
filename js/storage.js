@@ -32,6 +32,8 @@ export function defaults() {
     seen: { themes: ['dreamy'], achievements: [] }, // per il puntino "novità" nel menu
     daily: { results: {} },        // 'AAAA-MM-GG' → { best, attempts }
     leaderboard: [],               // migliori partite classiche: { score, placed, perfects, date }
+    // classifica online: id anonimo del giocatore, nickname, miglior punteggio già inviato
+    profile: { id: '', nick: '', sent: 0 },
   };
 }
 
@@ -135,7 +137,19 @@ export function sanitize(data) {
       .sort((a, b) => b.score - a.score)
       .slice(0, LEADERBOARD_SIZE);
   }
+
+  const pr = isObject(data.profile) ? data.profile : {};
+  clean.profile.id = typeof pr.id === 'string' && /^[a-z0-9]{16,40}$/.test(pr.id) ? pr.id : newPlayerId();
+  clean.profile.nick = typeof pr.nick === 'string' ? pr.nick.slice(0, 16) : '';
+  clean.profile.sent = toCount(pr.sent);
   return clean;
+}
+
+// Id anonimo e casuale del giocatore (serve solo alla classifica online)
+export function newPlayerId() {
+  const bytes = new Uint8Array(12);
+  try { crypto.getRandomValues(bytes); } catch { for (let i = 0; i < 12; i++) bytes[i] = Math.random() * 256; }
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 // Un numero intero ≥ 0 (altrimenti 0)
