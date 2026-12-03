@@ -13,7 +13,7 @@ export const SITE_URL = 'https://fallivo.vercel.app/';
 // ID AdMob di Fallivo. Finché ADMOB_LIVE è false l'app chiede annunci di PROVA
 // ("Test Ad"): mettila a true solo quando l'app è su Google Play e collegata in AdMob.
 const ADMOB = { inter: 'ca-app-pub-1035569536264476/2011864207' };
-const ADMOB_LIVE = false;
+const ADMOB_LIVE = true;
 
 // Quanto spesso: al massimo un annuncio ogni EVERY partite e mai prima di GAP secondi dal precedente
 const EVERY = 3;
